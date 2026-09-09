@@ -9,10 +9,10 @@ export class FirebaseService {
   constructor(private firestore: AngularFirestore) { }
 
   addTest(test: any) {
-    return this.firestore.collection('tests').add(test);
+    return this.firestore.collection('tests').add({ ...test });
   }
 
   addPack(pack: any) {
-    return this.firestore.collection('packs').add(pack);
+    return this.firestore.collection('packs').add({ ...pack });
   }
 }

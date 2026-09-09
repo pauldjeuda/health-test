@@ -1,131 +1,307 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Health Test</ion-title>
-  </ion-toolbar>
-  <ion-toolbar>
-    <ion-searchbar [(ngModel)]="searchTerm" (ionInput)="searchTests()"></ion-searchbar>
+<ion-header class="ion-no-border main-app-header">
+  <ion-toolbar class="no-border">
+    <div class="header-inner">
+      <div class="header-brand-wrap">
+        <div class="header-logo-badge">
+          <img src="assets/images/healthtest-emblem.png" alt="HealthTest" class="header-logo-img">
+        </div>
+        <div class="user-greeting">
+          <span class="greeting-sub">ESPACE PATIENT</span>
+          <h2 class="greeting-name">Bonjour, {{ userName }}</h2>
+        </div>
+      </div>
+
+      <div class="header-actions-group">
+        <button class="theme-trigger-btn" (click)="toggleTheme()" [attr.aria-label]="isDarkTheme ? 'Activer le mode clair' : 'Activer le mode sombre'">
+          <ion-icon [name]="isDarkTheme ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+        </button>
+
+        <button class="cart-trigger-btn" (click)="openModal()" aria-label="Ouvrir le panier">
+          <ion-icon name="bag-handle-outline"></ion-icon>
+          <span class="cart-badge-count" *ngIf="cartItems?.length">{{ cartItems.length }}</span>
+        </button>
+      </div>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-  <ion-segment [(ngModel)]="selectedSegment" (ionChange)="onSegmentChange()">
-    <ion-segment-button value="simple">
-      <ion-label>Simple</ion-label>
-    </ion-segment-button>
-    <ion-segment-button value="pack">
-      <ion-label>Pack</ion-label>
-    </ion-segment-button>
-  </ion-segment>
+<ion-content [fullscreen]="true" class="catalog-content">
+  <div class="catalog-container">
+    
+    <!-- Hero Banner -->
+    <div class="health-hero-banner gradient-teal">
+      <div class="hero-text">
+        <span class="hero-badge">SERVICE PREMIUM</span>
+        <h2>Analyses à domicile</h2>
+        <p>Un infirmier certifié se déplace à votre convenance.</p>
+      </div>
+      <div class="hero-icon-box">
+        <ion-icon name="shield-checkmark"></ion-icon>
+      </div>
+    </div>
 
-  <div *ngIf="!isDataLoaded">
-    <ion-list>
-      <ion-card *ngFor="let i of [0,1,2,3,4,5,6,7,8,9]">
-        <ion-card-header>
-          <ion-card-title>
-            <ion-skeleton-text animated style="width: 50%;"></ion-skeleton-text>
-          </ion-card-title>
-          <ion-card-subtitle>
-            <ion-skeleton-text animated style="width: 30%;"></ion-skeleton-text>
-          </ion-card-subtitle>
-        </ion-card-header>
-        <ion-card-content>
-          <ion-skeleton-text animated style="width: 30%;"></ion-skeleton-text>
-        </ion-card-content>
-      </ion-card>
-    </ion-list>
-  </div>
+    <!-- Search bar -->
+    <div class="search-section">
+      <div class="custom-search-box">
+        <ion-icon name="search-outline"></ion-icon>
+        <input 
+          type="text" 
+          placeholder="Rechercher un examen, bilan, glycémie..." 
+          [(ngModel)]="searchTerm" 
+          (input)="searchTests()"
+          aria-label="Rechercher un examen">
+        <button *ngIf="searchTerm" (click)="clearSearch()" class="clear-search-btn" aria-label="Effacer la recherche">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+    </div>
 
-  <div *ngIf="selectedSegment === 'simple' && isDataLoaded && !filteredItems.length">
-    <ion-item>
-      <ion-label color="danger">Aucun test trouvé</ion-label>
-    </ion-item>
-  </div>
+    <!-- Horizontal Category Chips -->
+    <div class="category-scroll">
+      <button 
+        class="category-chip" 
+        *ngFor="let cat of categories" 
+        [class.active]="selectedCategory === cat.id"
+        (click)="selectCategory(cat.id)">
+        <ion-icon [name]="cat.icon"></ion-icon>
+        <span>{{ cat.label }}</span>
+      </button>
+    </div>
 
-  <div *ngIf="selectedSegment === 'pack' && isDataLoaded && !filteredPacks.length">
-    <ion-item>
-      <ion-label color="danger">Aucun pack trouvé</ion-label>
-    </ion-item>
-  </div>
+    <!-- Segment Switcher -->
+    <div class="segment-container">
+      <ion-segment [(ngModel)]="selectedSegment" (ionChange)="onSegmentChange()" mode="ios">
+        <ion-segment-button value="simple">
+          <ion-label>Examens individuels</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="pack">
+          <ion-label>Packs & Bilans</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
 
-  <div *ngIf="selectedSegment === 'simple' && filteredItems.length">
-    <ion-list>
-      <ion-card *ngFor="let item of filteredItems">
-        <ion-card-header>
-          <ion-card-title color="primary" (click)="goToDetails(item.id)" >{{ item.name }}</ion-card-title>
-          <ion-card-subtitle class="time">{{ item.time }} days</ion-card-subtitle>
-          <ion-icon color="primary" name="add-circle" class="add" (click)="addToCart(item)"></ion-icon>
-        </ion-card-header>
-        <ion-card-content color="primary">
-          {{ item.price }} FCFA
-        </ion-card-content>
-      </ion-card>
-    </ion-list>
-  </div>
-  
-  <div *ngIf="selectedSegment === 'pack' && filteredPacks.length">
-    <ion-list>
-      <ion-card *ngFor="let pack of filteredPacks">
-        <ion-card-header>
-          <ion-card-title color="primary" (click)="goToDetailsPack(pack.id)">{{ pack.name }}</ion-card-title>
-          <ion-icon color="primary" name="add-circle" class="add"  (click)="addToCart(pack)"></ion-icon>
-        </ion-card-header>
-      </ion-card>
-    </ion-list>
-  </div>
-  
-  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button id="open-modal" (click)="openModal()">
-      <ion-icon name="medkit-outline"></ion-icon>
-      <ion-badge color="danger" *ngIf="cartItems?.length">{{ cartItems.length }}</ion-badge>
-    </ion-fab-button>
-  </ion-fab>
-  
-  <ion-modal #modal trigger="open-modal" [canDismiss]="canDismiss" [presentingElement]="presentingElement">
-    <ng-template>
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>Panier</ion-title>
-          <ion-buttons slot="end">
-            <ion-button (click)="modal.dismiss()">Fermer</ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content>
-        <ion-list>
-          <ion-item *ngFor="let item of cartItems">
-            <ion-label>{{ item.name }}</ion-label>
-            <div class="quantity-controls">
-              <ion-button fill="clear" size="large" (click)="updateQuantity(item, item.quantity - 1)" [disabled]="item.quantity === 1">-</ion-button>
-              <ion-input type="number" [(ngModel)]="item.quantity" (ionChange)="updateQuantity(item, item.quantity)" min="1"></ion-input>
-              <ion-button fill="clear" size="large" (click)="updateQuantity(item, item.quantity + 1)">+</ion-button>
+    <!-- Skeleton Loading -->
+    <div *ngIf="!isDataLoaded" class="product-grid">
+      <div class="skeleton-card" *ngFor="let i of [0,1,2,3]">
+        <ion-skeleton-text animated style="width: 40%; height: 16px; border-radius: 8px;"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 80%; height: 22px; margin: 12px 0 8px; border-radius: 6px;"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 50%; height: 16px; border-radius: 6px;"></ion-skeleton-text>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+          <ion-skeleton-text animated style="width: 45%; height: 24px; border-radius: 8px;"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 36px; height: 36px; border-radius: 50%;"></ion-skeleton-text>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simple Tests Grid -->
+    <div *ngIf="selectedSegment === 'simple' && isDataLoaded">
+      <div class="section-title-row" *ngIf="filteredItems.length">
+        <h3>Examens disponibles</h3>
+        <span class="count-badge">{{ filteredItems.length }} résultat{{ filteredItems.length > 1 ? 's' : '' }}</span>
+      </div>
+
+      <div class="empty-state" *ngIf="!filteredItems.length">
+        <div class="empty-icon-box">
+          <ion-icon name="search-outline"></ion-icon>
+        </div>
+        <h4>Aucun examen trouvé</h4>
+        <p>Essayez un autre mot-clé ou changez de catégorie.</p>
+        <button class="reset-filter-btn" (click)="clearSearch(); selectCategory('all')">Voir tous les examens</button>
+      </div>
+
+      <div class="product-grid" *ngIf="filteredItems.length">
+        <div class="medical-card glass-card" *ngFor="let item of filteredItems" (click)="goToDetails(item.id)">
+          <div class="card-top-row">
+            <div class="icon-avatar">
+              <ion-icon name="flask-outline"></ion-icon>
             </div>
-            <ion-label>{{ item.price * item.quantity }} FCFA</ion-label>
-            <ion-icon name="close-circle" (click)="removeFromCart(item)"></ion-icon>
-          </ion-item>
-        </ion-list>
-        
-        <ion-item>
-          <ion-label>Total:</ion-label>
-          <ion-label>{{ calculateTotal() }} FCFA</ion-label>
-        </ion-item>
+            <span class="badge-pill badge-teal" *ngIf="item.time">{{ item.time }} jours</span>
+            <span class="badge-pill badge-blue" *ngIf="!item.time">Rapide</span>
+          </div>
 
-        <ion-label
-        expand="block"
-        shape="round"
-        (click)="getCurrentLocation()"
-        color="primary"
-        class="close"
-        text-center
-      >
-        Autour de moi
-        <ion-icon name="location-outline"></ion-icon>
-      </ion-label>
-        <ion-item *ngIf="deliveryLocation">
-          <ion-label>Position:</ion-label>
-          <ion-label>{{ deliveryLocation.address }}<br> La:{{ deliveryLocation.latitude }} ,Lon: {{ deliveryLocation.longitude }}</ion-label>
-        </ion-item>
-        <ion-button expand="block" shape="round" (click)="pay()">Payer</ion-button>
-      </ion-content>
+          <h4 class="card-item-name">{{ item.name }}</h4>
+          <p class="card-item-desc" *ngIf="item.description">{{ item.description }}</p>
+
+          <div class="card-footer">
+            <div class="price-box">
+              <span class="price-label">Tarif labo</span>
+              <span class="price-value">{{ item.price }} <small>FCFA</small></span>
+            </div>
+            <button class="quick-add-btn" (click)="addToCart(item, $event)" aria-label="Ajouter au panier">
+              <ion-icon name="add-outline"></ion-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Packs Grid -->
+    <div *ngIf="selectedSegment === 'pack' && isDataLoaded">
+      <div class="section-title-row" *ngIf="filteredPacks.length">
+        <h3>Packs & Bilans complets</h3>
+        <span class="count-badge">{{ filteredPacks.length }} pack{{ filteredPacks.length > 1 ? 's' : '' }}</span>
+      </div>
+
+      <div class="empty-state" *ngIf="!filteredPacks.length">
+        <div class="empty-icon-box">
+          <ion-icon name="layers-outline"></ion-icon>
+        </div>
+        <h4>Aucun pack trouvé</h4>
+        <p>Essayez une autre recherche ou parcourez nos examens simples.</p>
+        <button class="reset-filter-btn" (click)="clearSearch(); selectCategory('all')">Voir tous les packs</button>
+      </div>
+
+      <div class="product-grid" *ngIf="filteredPacks.length">
+        <div class="medical-card glass-card pack-card" *ngFor="let pack of filteredPacks" (click)="goToDetailsPack(pack.id)">
+          <div class="card-top-row">
+            <div class="icon-avatar pack-avatar">
+              <ion-icon name="layers-outline"></ion-icon>
+            </div>
+            <span class="badge-pill badge-amber">Bilan Complet</span>
+          </div>
+
+          <h4 class="card-item-name">{{ pack.name }}</h4>
+          <p class="card-item-desc" *ngIf="pack.description">{{ pack.description }}</p>
+          <div class="pack-meta-pill" *ngIf="pack.listTest">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            <span>Inclus : {{ pack.listTest }}</span>
+          </div>
+
+          <div class="card-footer">
+            <div class="price-box">
+              <span class="price-label">Tarif pack</span>
+              <span class="price-value">{{ pack.price }} <small>FCFA</small></span>
+            </div>
+            <button class="quick-add-btn pack-add-btn" (click)="addToCart(pack, $event)" aria-label="Ajouter le pack au panier">
+              <ion-icon name="add-outline"></ion-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Cart Modal Bottom Sheet -->
+  <ion-modal #modal [canDismiss]="canDismiss" [presentingElement]="presentingElement" class="bottom-sheet-modal">
+    <ng-template>
+      <div class="cart-modal-container">
+        <!-- Modal Handle & Header -->
+        <div class="modal-handle"></div>
+        <div class="modal-header-row">
+          <div class="modal-title-box">
+            <div class="modal-logo-mini">
+              <img src="assets/images/healthtest-emblem.png" alt="HealthTest">
+            </div>
+            <h3>Votre Panier Santé</h3>
+          </div>
+          <button class="close-modal-btn" (click)="modal.dismiss()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+
+        <!-- Cart Items List -->
+        <div class="cart-body" *ngIf="cartItems.length; else emptyCartState">
+          <div class="cart-items-list">
+            <div class="cart-item-card" *ngFor="let item of cartItems">
+              <div class="cart-item-info">
+                <h4>{{ item.name }}</h4>
+                <span class="unit-price">{{ item.price }} FCFA / unité</span>
+              </div>
+
+              <div class="cart-item-actions">
+                <div class="qty-stepper">
+                  <button (click)="updateQuantity(item, item.quantity - 1)" [disabled]="item.quantity <= 1" aria-label="Diminuer">
+                    <ion-icon name="remove-outline"></ion-icon>
+                  </button>
+                  <span class="qty-num">{{ item.quantity }}</span>
+                  <button (click)="updateQuantity(item, item.quantity + 1)" aria-label="Augmenter">
+                    <ion-icon name="add-outline"></ion-icon>
+                  </button>
+                </div>
+
+                <div class="item-subtotal">
+                  <strong>{{ item.price * item.quantity }} <small>FCFA</small></strong>
+                </div>
+
+                <button class="remove-btn" (click)="removeFromCart(item)" aria-label="Supprimer">
+                  <ion-icon name="trash-outline"></ion-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Delivery Address Section -->
+          <div class="address-section glass-card">
+            <div class="section-badge-title">
+              <ion-icon name="location-outline"></ion-icon>
+              <span>Lieu du prélèvement</span>
+            </div>
+
+            <!-- If location obtained -->
+            <div class="location-result" *ngIf="deliveryLocation?.address">
+              <ion-icon name="checkmark-circle" color="success"></ion-icon>
+              <p class="address-text">{{ deliveryLocation?.address }}</p>
+            </div>
+
+            <!-- GPS Button -->
+            <button class="gps-btn" (click)="getCurrentLocation()" [disabled]="isLocating">
+              <ion-spinner *ngIf="isLocating" name="crescent"></ion-spinner>
+              <ion-icon *ngIf="!isLocating" name="navigate-outline"></ion-icon>
+              <span>{{ isLocating ? 'Géolocalisation...' : 'Détecter ma position GPS' }}</span>
+            </button>
+
+            <!-- Manual input fallback toggle -->
+            <div class="manual-input-box" *ngIf="useManualAddress || !deliveryLocation">
+              <label class="manual-label">Ou saisir manuellement votre quartier / adresse :</label>
+              <div class="input-with-action">
+                <input type="text" [(ngModel)]="manualAddress" placeholder="ex: Quartier Akwa, Rue des Palmiers...">
+                <button type="button" (click)="setManualAddress()">Valider</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Order Cost Summary -->
+          <div class="order-summary-box">
+            <div class="summary-line">
+              <span>Sous-total examens</span>
+              <span>{{ calculateTotal() }} FCFA</span>
+            </div>
+            <div class="summary-line">
+              <span>Frais de déplacement infirmier</span>
+              <span class="free-tag">OFFERT</span>
+            </div>
+            <div class="summary-line total-line">
+              <span>Total à régler</span>
+              <strong>{{ calculateTotal() }} FCFA</strong>
+            </div>
+          </div>
+
+          <!-- Confirm Order Button -->
+          <ion-button 
+            expand="block" 
+            class="btn-primary-gradient order-cta-btn" 
+            (click)="pay()" 
+            [disabled]="isOrdering">
+            <ion-spinner *ngIf="isOrdering" name="crescent" slot="start"></ion-spinner>
+            <span *ngIf="!isOrdering">Confirmer le prélèvement</span>
+            <span *ngIf="isOrdering">Confirmation en cours...</span>
+          </ion-button>
+        </div>
+
+        <!-- Empty Cart State -->
+        <ng-template #emptyCartState>
+          <div class="empty-cart-view">
+            <div class="empty-cart-icon">
+              <ion-icon name="bag-handle-outline"></ion-icon>
+            </div>
+            <h3>Votre panier est vide</h3>
+            <p>Sélectionnez un examen ou un bilan médical dans le catalogue pour planifier un prélèvement.</p>
+            <button class="discover-btn" (click)="modal.dismiss()">Découvrir les examens</button>
+          </div>
+        </ng-template>
+      </div>
     </ng-template>
   </ion-modal>
+
 </ion-content>

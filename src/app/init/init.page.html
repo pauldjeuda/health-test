@@ -1,13 +1,48 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>init</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="onboarding-content">
+  <div class="onboarding-wrapper">
+    <!-- Top Bar with Skip -->
+    <div class="top-nav">
+      <div class="brand-tag">
+        <img src="assets/images/healthtest-emblem.png" alt="HealthTest" class="brand-emblem-mini">
+        <span class="brand-name">HEALTHTEST</span>
+      </div>
+      <button class="skip-btn" (click)="goToLogin()" *ngIf="currentStep < slides.length - 1">
+        Passer
+      </button>
+    </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">init</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <!-- Main Visual & Card Area -->
+    <div class="slide-container" *ngFor="let slide of slides; let i = index" [class.active]="i === currentStep">
+      <div class="illustration-box" [ngClass]="slide.gradientClass">
+        <div class="circle-glow"></div>
+        <ion-icon [name]="slide.icon" class="main-icon"></ion-icon>
+      </div>
+
+      <div class="text-content">
+        <span class="badge-pill badge-teal">{{ slide.badge }}</span>
+        <h1 class="slide-title">{{ slide.title }}</h1>
+        <p class="slide-subtitle">{{ slide.subtitle }}</p>
+      </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="bottom-actions">
+      <!-- Dots Indicator -->
+      <div class="dots-wrapper">
+        <span class="dot" *ngFor="let s of slides; let idx = index" [class.active]="idx === currentStep" (click)="setStep(idx)"></span>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="buttons-stack">
+        <ion-button class="btn-primary-gradient main-action-btn" expand="block" (click)="nextStep()">
+          <span>{{ currentStep === slides.length - 1 ? 'Commencer maintenant' : 'Continuer' }}</span>
+          <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+        </ion-button>
+
+        <div class="auth-links" *ngIf="currentStep === slides.length - 1">
+          <p>Vous avez déjà un compte ? <a (click)="goToLogin()">Se connecter</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
 </ion-content>

@@ -1,24 +1,145 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Profil</ion-title>
+<ion-header class="ion-no-border main-app-header">
+  <ion-toolbar class="no-border">
+    <div class="header-inner">
+      <div class="header-brand-wrap">
+        <div class="header-logo-badge">
+          <img src="assets/images/healthtest-emblem.png" alt="HealthTest" class="header-logo-img">
+        </div>
+        <div class="user-greeting">
+          <span class="greeting-sub">COMPTE PATIENT</span>
+          <h2 class="greeting-name">Mon Profil</h2>
+        </div>
+      </div>
+
+      <div class="header-actions-group">
+        <button class="theme-trigger-btn" (click)="toggleTheme()" [attr.aria-label]="isDarkTheme ? 'Activer le mode clair' : 'Activer le mode sombre'">
+          <ion-icon [name]="isDarkTheme ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+        </button>
+
+        <button class="cart-trigger-btn" (click)="openCart()" aria-label="Ouvrir le panier">
+          <ion-icon name="bag-handle-outline"></ion-icon>
+          <span class="cart-badge-count" *ngIf="cartItems?.length">{{ cartItems.length }}</span>
+        </button>
+      </div>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-  <div class="profile-container ion-padding">
+<ion-content [fullscreen]="true" class="profile-content">
+  <div class="profile-container">
     
-    <h2 class="profile-name">{{ name }}</h2>
-    <p class="profile-email">{{ email }}</p>
-  </div>
+    <!-- User Card -->
+    <div class="user-profile-card glass-card">
+      <div class="avatar-box">
+        <img *ngIf="photoURL" [src]="photoURL" [alt]="name" class="avatar-img">
+        <div *ngIf="!photoURL" class="avatar-initials">
+          {{ name ? name.charAt(0).toUpperCase() : 'P' }}
+        </div>
+      </div>
 
-  <ion-list class="profile-actions">
-    <ion-item button (click)="navigateToClientService()">
-      <ion-icon slot="start" name="call-outline"></ion-icon>
-      <ion-label>Client Service</ion-label>
-    </ion-item>
-    <ion-item button (click)="logout()">
-      <ion-icon slot="start" name="log-out-outline"></ion-icon>
-      <ion-label>Logout</ion-label>
-    </ion-item>
-  </ion-list>
+      <div class="user-details">
+        <h3 class="user-fullname">{{ name }}</h3>
+        <p class="user-email-text">{{ email }}</p>
+        <span class="badge-pill badge-green">Compte Patient Vérifié</span>
+      </div>
+    </div>
+
+    <!-- Quick Stats Summary -->
+    <div class="profile-stats-grid">
+      <div class="stat-card glass-card">
+        <div class="stat-icon-circle">
+          <ion-icon name="receipt-outline"></ion-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-number">{{ ordersCount }}</span>
+          <span class="stat-label">Analyses passées</span>
+        </div>
+      </div>
+
+      <div class="stat-card glass-card">
+        <div class="stat-icon-circle green">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-number">HDS</span>
+          <span class="stat-label">Données chiffrées</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions Section -->
+    <div class="settings-group">
+      <span class="group-title">Assistance & Espace Santé</span>
+      <div class="menu-card glass-card">
+        <button class="menu-item" (click)="navigateToClientService()">
+          <div class="item-left">
+            <div class="item-icon-box teal"><ion-icon name="chatbubbles-outline"></ion-icon></div>
+            <div class="item-text">
+              <h4>Service client & FAQ</h4>
+              <p>Une question ? Contactez nos équipes</p>
+            </div>
+          </div>
+          <ion-icon name="chevron-forward-outline" class="item-arrow"></ion-icon>
+        </button>
+
+        <button class="menu-item" (click)="showPrivacyPolicy()">
+          <div class="item-left">
+            <div class="item-icon-box blue"><ion-icon name="shield-checkmark-outline"></ion-icon></div>
+            <div class="item-text">
+              <h4>Confidentialité & RGPD</h4>
+              <p>Protection de vos données médicales</p>
+            </div>
+          </div>
+          <ion-icon name="chevron-forward-outline" class="item-arrow"></ion-icon>
+        </button>
+
+        <div class="menu-item theme-toggle-item" (click)="toggleDarkTheme()">
+          <div class="item-left">
+            <div class="item-icon-box amber"><ion-icon [name]="isDarkTheme ? 'moon' : 'sunny'"></ion-icon></div>
+            <div class="item-text">
+              <h4>Mode sombre</h4>
+              <p>{{ isDarkTheme ? 'Thème sombre actif' : 'Thème clair actif' }}</p>
+            </div>
+          </div>
+          <div class="custom-switch-toggle" [class.active]="isDarkTheme">
+            <div class="switch-knob">
+              <ion-icon [name]="isDarkTheme ? 'moon' : 'sunny'"></ion-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Tools Section -->
+    <div class="settings-group">
+      <span class="group-title">Administration Médicale</span>
+      <div class="menu-card glass-card">
+        <button class="menu-item" (click)="navigateToAdd()">
+          <div class="item-left">
+            <div class="item-icon-box purple"><ion-icon name="add-circle-outline"></ion-icon></div>
+            <div class="item-text">
+              <h4>Créer un examen ou un pack</h4>
+              <p>Ajouter une analyse au catalogue</p>
+            </div>
+          </div>
+          <ion-icon name="chevron-forward-outline" class="item-arrow"></ion-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Logout Button & Brand Card -->
+    <div class="logout-section">
+      <div class="brand-about-card glass-card">
+        <img src="assets/images/healthtest-logo.png" alt="HealthTest" class="brand-full-logo">
+        <p class="brand-tagline">Analyses & Bilans Médicaux à Domicile</p>
+        <span class="brand-version">HealthTest App v1.0.0 • Certifié Conforme</span>
+      </div>
+
+      <button class="logout-btn" (click)="confirmLogout()">
+        <ion-icon name="log-out-outline"></ion-icon>
+        <span>Se déconnecter de mon compte</span>
+      </button>
+    </div>
+
+  </div>
 </ion-content>

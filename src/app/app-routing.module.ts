@@ -1,10 +1,16 @@
 import { NgModule } from '@angular/core';
-import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
+import { NoPreloading, RouterModule, Routes } from '@angular/router';
+import { AuthGuard } from './auth.guard';
 
 const routes: Routes = [
   {
     path: '',
-    loadChildren: () => import('./login/login.module').then( m => m.LoginPageModule)
+    redirectTo: 'init',
+    pathMatch: 'full'
+  },
+  {
+    path: 'init',
+    loadChildren: () => import('./init/init.module').then( m => m.InitPageModule)
   },
   {
     path: 'login',
@@ -12,11 +18,8 @@ const routes: Routes = [
   },
   {
     path: 'tabs',
-    loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule)
-  },
-  {
-    path: 'init',
-    loadChildren: () => import('./init/init.module').then( m => m.InitPageModule)
+    loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule),
+    canActivate: [AuthGuard]
   },
   {
     path: 'inscription',
@@ -24,22 +27,29 @@ const routes: Routes = [
   },
   {
     path: 'details/:id',
-    loadChildren: () => import('./details/details.module').then( m => m.DetailsPageModule)
+    loadChildren: () => import('./details/details.module').then( m => m.DetailsPageModule),
+    canActivate: [AuthGuard]
   },
-
   {
     path: 'details-pack/:id',
-    loadChildren: () => import('./details-pack/details-pack.module').then( m => m.DetailsPackPageModule)
+    loadChildren: () => import('./details-pack/details-pack.module').then( m => m.DetailsPackPageModule),
+    canActivate: [AuthGuard]
   },
   {
     path: 'add',
-    loadChildren: () => import('./add/add.module').then( m => m.AddPageModule)
+    loadChildren: () => import('./add/add.module').then( m => m.AddPageModule),
+    canActivate: [AuthGuard]
   },
- 
+  {
+    path: 'client-service',
+    loadChildren: () => import('./client-service/client-service.module').then(m => m.ClientServicePageModule),
+    canActivate: [AuthGuard]
+  }
 ];
+
 @NgModule({
   imports: [
-    RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })
+    RouterModule.forRoot(routes, { preloadingStrategy: NoPreloading })
   ],
   exports: [RouterModule]
 })

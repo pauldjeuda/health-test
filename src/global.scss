@@ -1,14 +1,3 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
-
 /* Core CSS required for Ionic components to work properly */
 @import "@ionic/angular/css/core.css";
 
@@ -18,87 +7,523 @@
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
 
-/* Optional CSS utils that can be commented out */
+/* Optional CSS utils */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+/* ==========================================================================
+   Global Reset & Typography
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import "@ionic/angular/css/palettes/dark.system.css";
+html, body {
+  font-family: var(--ion-font-family);
+  background-color: var(--app-bg);
+  color: var(--app-text);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
 
+h1, h2, h3, h4, h5, h6, p, span, a, input, button, select, textarea, ion-label, ion-title, ion-button {
+  font-family: var(--ion-font-family);
+}
 
-:root {
-	--ion-color-primary: #6FB06A;
-	--ion-color-primary-rgb: 111,176,106;
-	--ion-color-primary-contrast: #000000;
-	--ion-color-primary-contrast-rgb: 0,0,0;
-	--ion-color-primary-shade: #629b5d;
-	--ion-color-primary-tint: #7db879;
+ion-content {
+  --background: var(--app-bg);
+  --color: var(--app-text);
+  transition: --background 0.25s ease;
+}
 
-	--ion-color-secondary: #FFAB02;
-	--ion-color-secondary-rgb: 255,171,2;
-	--ion-color-secondary-contrast: #000000;
-	--ion-color-secondary-contrast-rgb: 0,0,0;
-	--ion-color-secondary-shade: #e09602;
-	--ion-color-secondary-tint: #ffb31b;
+ion-header {
+  ion-toolbar {
+    --background: var(--app-surface);
+    --border-color: var(--app-border);
+    --color: var(--app-text);
+    border-bottom: 1px solid var(--app-border);
+    transition: background-color 0.25s ease;
+  }
+}
 
-	--ion-color-tertiary: #6030ff;
-	--ion-color-tertiary-rgb: 96,48,255;
-	--ion-color-tertiary-contrast: #ffffff;
-	--ion-color-tertiary-contrast-rgb: 255,255,255;
-	--ion-color-tertiary-shade: #542ae0;
-	--ion-color-tertiary-tint: #7045ff;
+ion-toolbar.no-border {
+  border-bottom: none !important;
+  --border-width: 0 !important;
+}
 
-	--ion-color-success: #2dd55b;
-	--ion-color-success-rgb: 45,213,91;
-	--ion-color-success-contrast: #000000;
-	--ion-color-success-contrast-rgb: 0,0,0;
-	--ion-color-success-shade: #28bb50;
-	--ion-color-success-tint: #42d96b;
+/* ==========================================================================
+   Global Header & Navigation Components
+   ========================================================================== */
+.main-app-header {
+  --background: transparent;
+  background: transparent;
+  position: relative;
+  z-index: 100;
 
-	--ion-color-warning: #ffc409;
-	--ion-color-warning-rgb: 255,196,9;
-	--ion-color-warning-contrast: #000000;
-	--ion-color-warning-contrast-rgb: 0,0,0;
-	--ion-color-warning-shade: #e0ac08;
-	--ion-color-warning-tint: #ffca22;
+  ion-toolbar {
+    --background: var(--app-surface-glass, rgba(255, 255, 255, 0.92));
+    --border-width: 0 !important;
+    --border-color: transparent !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--app-border);
+    padding: 0;
+    transition: all 0.25s ease;
+  }
 
-	--ion-color-danger: #c5000f;
-	--ion-color-danger-rgb: 197,0,15;
-	--ion-color-danger-contrast: #ffffff;
-	--ion-color-danger-contrast-rgb: 255,255,255;
-	--ion-color-danger-shade: #ad000d;
-	--ion-color-danger-tint: #cb1a27;
+  .header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: calc(env(safe-area-inset-top) + 14px) 18px 14px;
+    min-height: calc(env(safe-area-inset-top) + 72px);
+    transition: background-color 0.25s ease;
+  }
 
-	--ion-color-light: #f6f8fc;
-	--ion-color-light-rgb: 246,248,252;
-	--ion-color-light-contrast: #000000;
-	--ion-color-light-contrast-rgb: 0,0,0;
-	--ion-color-light-shade: #d8dade;
-	--ion-color-light-tint: #f7f9fc;
+  /* Left-side Brand & Greeting */
+  .header-brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    flex: 1;
 
-	--ion-color-medium: #5f5f5f;
-	--ion-color-medium-rgb: 95,95,95;
-	--ion-color-medium-contrast: #ffffff;
-	--ion-color-medium-contrast-rgb: 255,255,255;
-	--ion-color-medium-shade: #545454;
-	--ion-color-medium-tint: #6f6f6f;
+    .header-logo-badge {
+      width: 46px;
+      height: 46px;
+      min-width: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.1) 0%, rgba(14, 165, 233, 0.08) 100%);
+      border: 1.5px solid rgba(13, 148, 136, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.1);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+      padding: 4px;
 
-	--ion-color-dark: #2f2f2f;
-	--ion-color-dark-rgb: 47,47,47;
-	--ion-color-dark-contrast: #ffffff;
-	--ion-color-dark-contrast-rgb: 255,255,255;
-	--ion-color-dark-shade: #292929;
-	--ion-color-dark-tint: #444444;
+      .header-logo-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.12));
+      }
 
+      &:hover {
+        transform: scale(1.05);
+        border-color: var(--ion-color-primary);
+        box-shadow: 0 6px 18px rgba(13, 148, 136, 0.2);
+      }
+    }
+  }
+
+  .user-greeting {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    justify-content: center;
+
+    .greeting-sub {
+      font-family: var(--ion-font-family);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      color: var(--ion-color-primary);
+      text-transform: uppercase;
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+
+    .greeting-name {
+      font-family: var(--ion-font-family);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--app-text);
+      margin: 0;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .header-actions-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+}
+
+/* Secondary Page Toolbars (Details, Service client, Inscription) */
+ion-header:not(.main-app-header) {
+  ion-toolbar {
+    --background: var(--app-surface-glass, rgba(255, 255, 255, 0.92));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--app-border);
+    padding-top: env(safe-area-inset-top);
+    min-height: calc(env(safe-area-inset-top) + 56px);
+
+    ion-title {
+      font-family: var(--ion-font-family);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--app-text);
+      letter-spacing: -0.01em;
+    }
+  }
+}
+
+/* Uniform Header Action Buttons */
+.theme-trigger-btn,
+.theme-trigger-btn-small {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--app-surface);
+  border: 1.5px solid var(--app-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--app-shadow-sm);
+  color: var(--app-text);
+  padding: 0;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--app-text);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+  }
+
+  &:hover {
+    border-color: var(--ion-color-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  &:active {
+    transform: scale(0.92);
+    background: var(--app-border);
+  }
+}
+
+.theme-trigger-btn-small {
+  width: 38px;
+  height: 38px;
+  margin-right: 8px;
+
+  ion-icon {
+    font-size: 18px;
+  }
+}
+
+.cart-trigger-btn {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--app-surface);
+  border: 1.5px solid var(--app-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--app-shadow-sm);
+  color: var(--app-text);
+  padding: 0;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--app-text);
+    transition: color 0.2s ease;
+  }
+
+  .cart-badge-count {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    background: var(--ion-color-danger);
+    color: #ffffff;
+    font-family: var(--ion-font-family);
+    font-size: 10px;
+    font-weight: 800;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border: 2px solid var(--app-surface);
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+    animation: badgePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  &:hover {
+    border-color: var(--ion-color-primary);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.92);
+    background: var(--app-border);
+  }
+}
+
+@keyframes badgePop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* Page titles uniform typography */
+ion-title,
+.details-nav-title,
+.add-nav-title,
+.service-nav-title {
+  font-family: var(--ion-font-family) !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--app-text) !important;
+}
+
+ion-back-button {
+  --color: var(--app-text) !important;
+}
+
+/* ==========================================================================
+   Custom Global Utility Classes
+   ========================================================================== */
+
+/* Modern Medical Glassmorphism Card */
+.glass-card {
+  background: var(--app-card-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--app-card-border);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-md);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, background 0.25s ease, border-color 0.25s ease;
+
+  &:active {
+    transform: scale(0.985);
+  }
+}
+
+/* Modern Gradient Accents */
+.gradient-teal {
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  color: #ffffff;
+}
+
+.gradient-blue {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+}
+
+.gradient-purple {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  color: #ffffff;
+}
+
+.gradient-amber {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+}
+
+/* Badge Styles */
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  &.badge-teal {
+    background: rgba(13, 148, 136, 0.15);
+    color: #14b8a6;
+  }
+
+  &.badge-blue {
+    background: rgba(2, 132, 199, 0.15);
+    color: #38bdf8;
+  }
+
+  &.badge-amber {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+  }
+
+  &.badge-green {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+  }
+
+  &.badge-rose {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(13, 148, 136, 0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s ease-out forwards;
+}
+
+/* Premium Buttons */
+ion-button.btn-primary-gradient {
+  --background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  --background-hover: #0f766e;
+  --background-activated: #115e59;
+  --color: #ffffff;
+  --border-radius: var(--app-radius-md);
+  --box-shadow: 0 4px 14px 0 rgba(13, 148, 136, 0.35);
+  font-weight: 700;
+  font-size: 15px;
+  height: 48px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  transition: all 0.2s ease;
+}
+
+ion-button.btn-outline-custom {
+  --border-color: var(--app-border);
+  --border-width: 1.5px;
+  --color: var(--app-text);
+  --border-radius: var(--app-radius-md);
+  --background: var(--app-surface);
+  font-weight: 600;
+  font-size: 14px;
+  height: 46px;
+  text-transform: none;
+}
+
+/* Native-feel Modern Inputs */
+.custom-input-group {
+  margin-bottom: 16px;
+  text-align: left;
+
+  .input-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--app-text);
+    margin-bottom: 6px;
+  }
+
+  .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--app-input-bg);
+    border: 1.5px solid var(--app-border);
+    border-radius: var(--app-radius-md);
+    padding: 0 14px;
+    transition: all 0.2s ease;
+
+    &:focus-within {
+      border-color: var(--ion-color-primary);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    ion-icon {
+      font-size: 20px;
+      color: var(--app-text-muted);
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    input {
+      width: 100%;
+      height: 48px;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-family: var(--ion-font-family);
+      color: var(--app-text);
+
+      &::placeholder {
+        color: var(--app-text-light);
+      }
+    }
+
+    .toggle-pass-btn {
+      background: transparent;
+      border: none;
+      padding: 6px;
+      cursor: pointer;
+      color: var(--app-text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      ion-icon {
+        margin-right: 0;
+        font-size: 18px;
+      }
+    }
+  }
+}
+
+/* Custom Modal Styles */
+ion-modal.bottom-sheet-modal {
+  --border-radius: 24px 24px 0 0;
+  --max-height: 85%;
+}
+
+/* Custom Modern Toasts */
+.custom-toast-success {
+  --background: #0f766e;
+  --color: #ffffff;
+  --border-radius: 12px;
+  --box-shadow: 0 8px 24px rgba(15, 118, 110, 0.35);
+  font-weight: 600;
+}
+
+.custom-toast-error {
+  --background: #dc2626;
+  --color: #ffffff;
+  --border-radius: 12px;
+  --box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35);
+  font-weight: 600;
 }

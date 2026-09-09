@@ -1,32 +1,110 @@
-<ion-header *ngIf="itemDetails$ | async as item">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button></ion-back-button>
-    </ion-buttons>
-    <ion-title>{{ item.name }}</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ng-container *ngIf="itemDetails$ | async as item; else loadingDetails">
+  <ion-header class="ion-no-border">
+    <ion-toolbar class="no-border">
+      <ion-buttons slot="start">
+        <ion-back-button defaultHref="/tabs/tab1" text="" icon="chevron-back-outline"></ion-back-button>
+      </ion-buttons>
+      <ion-title class="details-nav-title">Fiche Examen</ion-title>
+      <ion-buttons slot="end">
+        <button class="theme-trigger-btn-small" (click)="toggleTheme()" [attr.aria-label]="isDarkTheme ? 'Activer le mode clair' : 'Activer le mode sombre'">
+          <ion-icon [name]="isDarkTheme ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+        </button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
 
-<ion-content class="ion-padding">
-  <ion-card *ngIf="itemDetails$ | async as item">
-    <ion-card-header>
-      <ion-card-title>{{ item.name }}</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-item>
-        <p class="title">Description:<br><br>
-          <ion-label [style.color]="'var(--ion-color-dark)'" >  {{ item.description }}</ion-label> 
-      </ion-item>
-      <br>
-      <ion-item>
-        <ion-label class="title">Durée:</ion-label>
-        <ion-label class="duration">{{ item.time }} jours</ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-label class="title">Prix:</ion-label>
-        <ion-label class="price">{{ item.price }} FCFA</ion-label>
-      </ion-item>
-      <ion-button shape="round" expand="block" (click)="addToCart(item)" class="ion-margin-top">Ajouter au panier</ion-button>
-    </ion-card-content>
-  </ion-card>
-</ion-content>
+  <ion-content [fullscreen]="true" class="details-content">
+    <div class="details-container">
+      
+      <!-- Hero Header Card -->
+      <div class="exam-hero-card glass-card">
+        <div class="top-meta-row">
+          <div class="exam-icon-circle">
+            <ion-icon name="flask-outline"></ion-icon>
+          </div>
+          <span class="badge-pill badge-teal" *ngIf="item.time">Résultats en {{ item.time }} jours</span>
+          <span class="badge-pill badge-blue" *ngIf="!item.time">Résultats 24h</span>
+        </div>
+
+        <h1 class="exam-main-title">{{ item.name }}</h1>
+        <p class="exam-subtitle">Analyse certifiée réalisée par un laboratoire accrédité</p>
+      </div>
+
+      <!-- Description Section -->
+      <div class="section-card glass-card">
+        <div class="section-header">
+          <ion-icon name="information-circle-outline"></ion-icon>
+          <h3>Description de l'examen</h3>
+        </div>
+        <p class="section-body-text">{{ item.description || 'Cet examen permet de mesurer les marqueurs biologiques essentiels pour évaluer votre état de santé.' }}</p>
+      </div>
+
+      <!-- Instructions & Preparation Section -->
+      <div class="section-card glass-card">
+        <div class="section-header">
+          <ion-icon name="medical-outline"></ion-icon>
+          <h3>Consignes de prélèvement</h3>
+        </div>
+        
+        <div class="info-check-list">
+          <div class="info-check-item">
+            <ion-icon name="checkmark-circle" color="primary"></ion-icon>
+            <div class="text">
+              <strong>Prélèvement à domicile</strong>
+              <span>Réalisé par un infirmier diplômé d'État</span>
+            </div>
+          </div>
+
+          <div class="info-check-item">
+            <ion-icon name="time-outline" color="primary"></ion-icon>
+            <div class="text">
+              <strong>Délais d'analyse</strong>
+              <span>{{ item.time ? item.time + ' jours ouvrés' : '24 à 48 heures' }}</span>
+            </div>
+          </div>
+
+          <div class="info-check-item">
+            <ion-icon name="shield-checkmark-outline" color="primary"></ion-icon>
+            <div class="text">
+              <strong>Résultats sécurisés</strong>
+              <span>Directement téléchargeables dans l'onglet Commandes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </ion-content>
+
+  <!-- Sticky Bottom Action Footer -->
+  <ion-footer class="details-sticky-footer">
+    <div class="footer-inner">
+      <div class="price-block">
+        <span class="price-caption">Tarif officiel</span>
+        <strong class="price-value">{{ item.price }} <small>FCFA</small></strong>
+      </div>
+
+      <ion-button class="btn-primary-gradient add-cart-btn" (click)="addToCart(item)">
+        <ion-icon name="bag-handle-outline" slot="start"></ion-icon>
+        <span>Ajouter au panier</span>
+      </ion-button>
+    </div>
+  </ion-footer>
+</ng-container>
+
+<ng-template #loadingDetails>
+  <ion-header class="ion-no-border">
+    <ion-toolbar class="no-border">
+      <ion-buttons slot="start">
+        <ion-back-button defaultHref="/tabs/tab1" text="" icon="chevron-back-outline"></ion-back-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content class="ion-padding">
+    <div style="padding: 20px;">
+      <ion-skeleton-text animated style="width: 50%; height: 32px; border-radius: 8px;"></ion-skeleton-text>
+      <ion-skeleton-text animated style="width: 100%; height: 120px; border-radius: 16px; margin: 20px 0;"></ion-skeleton-text>
+      <ion-skeleton-text animated style="width: 100%; height: 180px; border-radius: 16px;"></ion-skeleton-text>
+    </div>
+  </ion-content>
+</ng-template>

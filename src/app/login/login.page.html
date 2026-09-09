@@ -1,70 +1,105 @@
-<!-- <ion-content>
-  <div class="circle-container">
-    <div class="circle-1"></div>
-    <div class="circle-2"></div>
-    <div class="title-container">
-     
-      <h1 class="title">Do your medical exams at home</h1>
+<ion-content [fullscreen]="true" class="login-content">
+  <div class="login-container">
+    <!-- Top Action Bar -->
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
+      <button class="theme-trigger-btn-small" (click)="toggleTheme()" [attr.aria-label]="isDarkTheme ? 'Mode clair' : 'Mode sombre'">
+        <ion-icon [name]="isDarkTheme ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+      </button>
+    </div>
+
+    <!-- Header Brand -->
+    <div class="auth-header">
+      <div class="logo-badge">
+        <img src="assets/images/healthtest-emblem.png" alt="HealthTest" class="auth-logo-img">
+      </div>
+      <h1 class="auth-title">HealthTest</h1>
+      <p class="auth-subtitle">Connectez-vous pour suivre vos examens de santé</p>
+    </div>
+
+    <!-- Login Card -->
+    <div class="auth-card glass-card">
+      <form (ngSubmit)="loginWithCredentials()">
+        <!-- Email Field -->
+        <div class="custom-input-group">
+          <label class="input-label" for="login-email">Adresse email</label>
+          <div class="input-wrapper">
+            <ion-icon name="mail-outline"></ion-icon>
+            <input 
+              id="login-email"
+              type="email" 
+              placeholder="ex: marie.dupont@email.com" 
+              [(ngModel)]="email" 
+              name="email" 
+              autocomplete="email"
+              required>
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="custom-input-group">
+          <label class="input-label" for="login-password">Mot de passe</label>
+          <div class="input-wrapper">
+            <ion-icon name="lock-closed-outline"></ion-icon>
+            <input 
+              id="login-password"
+              [type]="showPassword ? 'text' : 'password'" 
+              placeholder="••••••••" 
+              [(ngModel)]="password" 
+              name="password"
+              autocomplete="current-password"
+              required>
+            <button type="button" class="toggle-pass-btn" (click)="togglePasswordVisibility()" aria-label="Afficher le mot de passe">
+              <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Login Button -->
+        <ion-button 
+          type="submit" 
+          expand="block" 
+          class="btn-primary-gradient submit-btn" 
+          [disabled]="isLoading || isGoogleLoading">
+          <ion-spinner *ngIf="isLoading" name="crescent" slot="start"></ion-spinner>
+          <span *ngIf="!isLoading">Se connecter</span>
+          <span *ngIf="isLoading">Connexion en cours...</span>
+        </ion-button>
+      </form>
+
+      <!-- Divider -->
+      <div class="or-divider">
+        <span class="line"></span>
+        <span class="text">OU CONTINUER AVEC</span>
+        <span class="line"></span>
+      </div>
+
+      <!-- Google Sign In -->
+      <button 
+        type="button" 
+        class="google-btn" 
+        (click)="loginWithGoogle()" 
+        [disabled]="isLoading || isGoogleLoading">
+        <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+        </svg>
+        <span *ngIf="!isGoogleLoading">Continuer avec Google</span>
+        <span *ngIf="isGoogleLoading">Connexion Google...</span>
+      </button>
+
+      <!-- Registration link -->
+      <div class="auth-switch">
+        <span>Vous n'avez pas de compte ?</span>
+        <a routerLink="/inscription">Créer un compte</a>
+      </div>
+    </div>
+
+    <!-- Security footnote -->
+    <div class="security-footnote">
+      <ion-icon name="shield-checkmark-outline"></ion-icon>
+      <span>Données de santé chiffrées & confidentielles</span>
     </div>
   </div>
-  <div class="connect-by-goodle">
-    <ion-button color="primary" expand="block">
-      <ion-icon name="logo-google" slot="start"></ion-icon>
-      <span>Connect by google</span>
-    </ion-button>
-    <ion-button color="dark" expand="block">
-      <ion-icon name="logo-apple" slot="start"></ion-icon>
-      <span>Connect by apple</span>
-    </ion-button>
-  </div>
-</ion-content> -->
-
-<ion-header>
-  
-</ion-header>
-
-
-<ion-content >
-  <ion-toolbar>
-    <ion-title>Login</ion-title>
-  </ion-toolbar>
-   
-  <div class="head">
-    <ion-img class="logo"
-    src="assets\images\logo.png"
-    alt="">
-    </ion-img>
-    <ion-label class="titre" color="primary">Se connecter</ion-label>
-    <br><br>
-  </div>
- 
-    <ion-list class="form" >
-
-      
-      <ion-input placeholder="email" type="email" [(ngModel)]="email"></ion-input>
-      <br>
-      <ion-input id="messa" placeholder="Mot-de-passe" type="Password" [(ngModel)]="password"></ion-input>
-    </ion-list>
-
-
-    
-   
-    
-    <ion-button id="button" (click)="loginWithCredentialsFunc()" >
-      <span *ngIf="!this.islogin">Se connecter</span>
-      <span *ngIf="this.islogin">Se connecter</span>
-      
-    </ion-button>
-    <div >Ou</div>
-    <ion-button id="button" (click)="loginWithGoogleFunc()" >
-      <ion-icon name="logo-google" slot="start"></ion-icon>
-      <span>Connect by google</span>
-    </ion-button>
-    
-      
-
-    <div id="link">Pas de compte ?<span id="org" routerLink="/inscription">  Créer un compte</span></div> 
-   
-
-
 </ion-content>

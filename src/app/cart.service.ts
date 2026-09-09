@@ -8,6 +8,17 @@ export class CartService {
   private cartItemsSubject = new BehaviorSubject<any[]>([]);
   cartItems$: Observable<any[]> = this.cartItemsSubject.asObservable();
 
+  private openCartSubject = new BehaviorSubject<boolean>(false);
+  openCart$: Observable<boolean> = this.openCartSubject.asObservable();
+
+  triggerOpenCart(): void {
+    this.openCartSubject.next(true);
+  }
+
+  resetOpenCart(): void {
+    this.openCartSubject.next(false);
+  }
+
   getItems(): any[] {
     return this.cartItemsSubject.getValue();
   }
@@ -16,30 +27,28 @@ export class CartService {
     const cartItems = this.getItems();
     const existingItem = cartItems.find(cartItem => cartItem.id === item.id);
     if (existingItem) {
-      existingItem.quantity++;
+      this.cartItemsSubject.next(cartItems.map(cartItem =>
+        cartItem.id === item.id
+          ? { ...cartItem, quantity: cartItem.quantity + 1 }
+          : cartItem
+      ));
     } else {
-      item.quantity = 1;
-      cartItems.push(item);
+      this.cartItemsSubject.next([...cartItems, { ...item, quantity: 1 }]);
     }
-    this.cartItemsSubject.next(cartItems);
   }
 
   updateQuantity(item: any, quantity: number): void {
     const cartItems = this.getItems();
-    const existingItem = cartItems.find(cartItem => cartItem.id === item.id);
-    if (existingItem) {
-      existingItem.quantity = quantity;
-    }
-    this.cartItemsSubject.next(cartItems);
+    this.cartItemsSubject.next(cartItems.map(cartItem =>
+      cartItem.id === item.id
+        ? { ...cartItem, quantity: Math.max(1, Math.floor(quantity)) }
+        : cartItem
+    ));
   }
 
   removeFromCart(item: any): void {
     const cartItems = this.getItems();
-    const index = cartItems.findIndex(cartItem => cartItem.id === item.id);
-    if (index !== -1) {
-      cartItems.splice(index, 1);
-    }
-    this.cartItemsSubject.next(cartItems);
+    this.cartItemsSubject.next(cartItems.filter(cartItem => cartItem.id !== item.id));
   }
 
   calculateTotal(): number {

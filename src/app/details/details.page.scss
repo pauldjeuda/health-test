@@ -1,59 +1,168 @@
-ion-header {
-  --background: var(--ion-color-primary);
- 
-  ion-title {
-    font-family: var(--ion-font-family);
-    font-size: 1.5rem;
-    font-weight: bold;
-    text-align: center;
+.details-nav-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--app-text);
+}
+
+.details-content {
+  --background: var(--app-bg);
+}
+
+.details-container {
+  padding: 12px 16px 120px;
+}
+
+/* Hero card */
+.exam-hero-card {
+  padding: 22px 20px;
+  margin-bottom: 16px;
+
+  .top-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+
+    .exam-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(13, 148, 136, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      ion-icon {
+        font-size: 26px;
+        color: var(--ion-color-primary);
+      }
+    }
+  }
+
+  .exam-main-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--app-text);
+    margin: 0 0 6px;
+    line-height: 1.25;
+  }
+
+  .exam-subtitle {
+    font-size: 13px;
+    color: var(--app-text-muted);
+    margin: 0;
   }
 }
 
-ion-toolbar {
-  --background: var(--ion-color-primary);
-  
+/* Section Cards */
+.section-card {
+  padding: 18px 20px;
+  margin-bottom: 16px;
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+
+    ion-icon {
+      font-size: 20px;
+      color: var(--ion-color-primary);
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--app-text);
+      margin: 0;
+    }
+  }
+
+  .section-body-text {
+    font-size: 14px;
+    color: var(--app-text-muted);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .info-check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    .info-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+
+      ion-icon {
+        font-size: 20px;
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
+
+      .text {
+        display: flex;
+        flex-direction: column;
+
+        strong {
+          font-size: 14px;
+          font-weight: 700;
+          color: var(--app-text);
+        }
+
+        span {
+          font-size: 12px;
+          color: var(--app-text-muted);
+        }
+      }
+    }
+  }
 }
 
-ion-content {
-  --background: var(--ion-color-light);
-  .ion-padding {
-    padding: var(--ion-padding);
-  }
-}
+/* Sticky Footer */
+.details-sticky-footer {
+  background: var(--app-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--app-border);
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+  transition: background 0.25s ease;
 
-ion-card {
-  margin: var(--ion-padding);
-  border-radius: var(--ion-border-radius);
-  box-shadow: var(--ion-box-shadow);
-  font-family: var(--ion-font-family);
-  ion-card-header {
-    background: var(--ion-color-primary-tint);
-    color: var(--ion-color-primary-contrast);
-    border-radius: var(--ion-border-radius) var(--ion-border-radius) 0 0;
-  }
-  ion-card-title {
-    color: var(--ion-color-light);
-    font-size: 1.2rem;
-  }
-  ion-card-content {
-    font-size: 1rem;
-    color: var(--ion-color-dark);
-  }
-  ion-button {
-    --border-radius: var(--ion-border-radius);
-    --background: var(--ion-color-primary);
-    --color: var(--ion-color-primary-contrast);
-  }
-}
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
 
-ion-item {
-  --background: transparent;
-  --border-color: var(--ion-color-medium);
-  .title {
-    font-weight: bold;
-    color: var(--ion-color-primary);
-  }
-  .detail {
-    color: var(--ion-color-dark);
+    .price-block {
+      display: flex;
+      flex-direction: column;
+
+      .price-caption {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--app-text-muted);
+        text-transform: uppercase;
+      }
+
+      .price-value {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--app-text);
+
+        small {
+          font-size: 13px;
+          font-weight: 700;
+          color: var(--app-text-muted);
+        }
+      }
+    }
+
+    .add-cart-btn {
+      flex: 1;
+      height: 48px;
+    }
   }
 }

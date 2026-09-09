@@ -1,59 +1,102 @@
-import { Component, OnInit } from '@angular/core';
-import { NavController } from '@ionic/angular';
-import { LoginService } from '../login.service';
-import { AngularFireAuth } from '@angular/fire/compat/auth';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
+import { ToastController } from '@ionic/angular';
+import { LoginService } from '../login.service';
+import { ThemeService } from '../theme.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-inscription',
   templateUrl: './inscription.page.html',
   styleUrls: ['./inscription.page.scss'],
 })
-export class InscriptionPage implements OnInit {
-  name: string = "";
-  email: string = "";
-  password: string = "";
-  matricule: string = "";
-  islogin = false;
+export class InscriptionPage implements OnInit, OnDestroy {
+  name: string = '';
+  email: string = '';
+  password: string = '';
+  showPassword: boolean = false;
+  isLoading: boolean = false;
+  isGoogleLoading: boolean = false;
+  isDarkTheme: boolean = false;
+  private themeSub?: Subscription;
 
   constructor(
-    public navCntrl: NavController,
     private loginService: LoginService,
-    private afAuth: AngularFireAuth,
-    private router: Router
+    private router: Router,
+    private toastController: ToastController,
+    public themeService: ThemeService
   ) { }
 
   ngOnInit() {
-  }
-
-  signUp() {
-    this.islogin = true;
-    this.loginService.PwdEmailAuthRegister(this.email, this.password, this.name)
-    .then((res) => {
-      window.alert("Inscription réussie. Veuillez vérifier votre email.");
-      this.loginService.SendVerificationMail();
-      this.router.navigate(['verify-email']);
-      this.router.navigateByUrl('/login');
-      this.islogin = false;
-    })
-    .catch((error) => {
-      this.islogin = false;
-      window.alert(error.message);
+    this.themeSub = this.themeService.isDark$.subscribe(isDark => {
+      this.isDarkTheme = isDark;
     });
   }
 
-  loginWithGoogleFunc() {
-    this.islogin = true;
-    this.loginService.GoogleAuthLogin().then(
-      (d) => {
-        this.islogin = false;
-        console.log(d);
+  ngOnDestroy() {
+    this.themeSub?.unsubscribe();
+  }
+
+  toggleTheme() {
+    this.themeService.toggleTheme();
+  }
+
+  togglePasswordVisibility() {
+    this.showPassword = !this.showPassword;
+  }
+
+  async signUp() {
+    if (!this.name.trim() || !this.email.trim() || !this.password.trim()) {
+      this.presentToast('Veuillez remplir tous les champs.', 'error');
+      return;
+    }
+
+    if (this.password.length < 6) {
+      this.presentToast('Le mot de passe doit comporter au moins 6 caractères.', 'error');
+      return;
+    }
+
+    this.isLoading = true;
+    try {
+      await this.loginService.PwdEmailAuthRegister(this.email.trim(), this.password, this.name.trim());
+      this.isLoading = false;
+      this.presentToast('Compte créé avec succès ! Un email de confirmation vous a été envoyé.', 'success');
+      this.router.navigateByUrl('/tabs');
+    } catch (error: any) {
+      this.isLoading = false;
+      console.error(error);
+      let msg = 'Une erreur est survenue lors de l\'inscription.';
+      if (error?.code === 'auth/email-already-in-use') msg = 'Cette adresse email est déjà utilisée.';
+      if (error?.code === 'auth/invalid-email') msg = 'Format d\'email invalide.';
+      if (error?.code === 'auth/weak-password') msg = 'Le mot de passe est trop faible.';
+      this.presentToast(msg, 'error');
+    }
+  }
+
+  async loginWithGoogle() {
+    this.isGoogleLoading = true;
+    try {
+      const res = await this.loginService.GoogleAuthLogin();
+      this.isGoogleLoading = false;
+      if (res?.user) {
+        this.presentToast('Compte Google connecté avec succès !', 'success');
+        this.router.navigateByUrl('/tabs/tab1');
       }
-    ).catch(
-      (er) => {
-        this.islogin = false;
-        console.log(er);
-      }
-    );
+    } catch (error: any) {
+      this.isGoogleLoading = false;
+      console.error('Google login error:', error);
+      this.presentToast('Connexion Google impossible. Veuillez réessayer.', 'error');
+    }
+  }
+
+  private async presentToast(message: string, type: 'success' | 'error' | 'info' = 'info') {
+    const toast = await this.toastController.create({
+      message,
+      duration: 3500,
+      position: 'top',
+      cssClass: type === 'success' ? 'custom-toast-success' : (type === 'error' ? 'custom-toast-error' : ''),
+      buttons: [{ icon: 'close-outline', role: 'cancel' }]
+    });
+    await toast.present();
   }
 }

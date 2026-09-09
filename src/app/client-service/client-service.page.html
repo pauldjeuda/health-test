@@ -1,0 +1,103 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="no-border">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tab3" text="" icon="chevron-back-outline"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="service-nav-title">Assistance Patient</ion-title>
+    <ion-buttons slot="end">
+      <button class="theme-trigger-btn-small" (click)="toggleTheme()" [attr.aria-label]="isDarkTheme ? 'Activer le mode clair' : 'Activer le mode sombre'">
+        <ion-icon [name]="isDarkTheme ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="support-content">
+  <div class="support-container">
+    
+    <!-- Hero Banner -->
+    <div class="support-hero-card glass-card">
+      <div class="hero-icon-box">
+        <ion-icon name="chatbubbles-outline"></ion-icon>
+      </div>
+      <h2>Comment pouvons-nous vous aider ?</h2>
+      <p>Nos conseillers et professionnels de santé sont à votre écoute du lundi au samedi de 7h à 19h.</p>
+    </div>
+
+    <!-- Quick Action Channels -->
+    <div class="quick-channels-grid">
+      <button class="channel-card glass-card" (click)="contactWhatsApp()">
+        <div class="channel-icon-circle whatsapp">
+          <ion-icon name="logo-whatsapp"></ion-icon>
+        </div>
+        <h4>WhatsApp</h4>
+        <span>Réponse instantanée</span>
+      </button>
+
+      <button class="channel-card glass-card" (click)="callHotline()">
+        <div class="channel-icon-circle phone">
+          <ion-icon name="call-outline"></ion-icon>
+        </div>
+        <h4>Téléphone</h4>
+        <span>Appel gratuit</span>
+      </button>
+
+      <button class="channel-card glass-card" (click)="openTicketModal()">
+        <div class="channel-icon-circle message">
+          <ion-icon name="mail-outline"></ion-icon>
+        </div>
+        <h4>Écrire</h4>
+        <span>Poser une question</span>
+      </button>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="faq-section-wrapper">
+      <div class="section-title-row">
+        <h3>Foire Aux Questions</h3>
+        <span class="faq-sub">Réponses instantanées</span>
+      </div>
+
+      <div class="faq-accordion-card glass-card">
+        <ion-accordion-group>
+          <ion-accordion value="faq-1">
+            <ion-item slot="header">
+              <ion-label>Comment se déroule le prélèvement à domicile ?</ion-label>
+            </ion-item>
+            <div class="accordion-content" slot="content">
+              Un infirmier diplômé d'État arrive à l'adresse indiquée muni de tout le matériel stérile certifié. Le prélèvement dure environ 10 minutes, puis les tubes sont acheminés sous chaîne du froid vers notre laboratoire partenaire.
+            </div>
+          </ion-accordion>
+
+          <ion-accordion value="faq-2">
+            <ion-item slot="header">
+              <ion-label>Quand recevrai-je mes résultats d'analyses ?</ion-label>
+            </ion-item>
+            <div class="accordion-content" slot="content">
+              La majorité des résultats simples (glycémie, NFS, bilan lipidique) sont validés sous 24h. Vous recevez une notification dans l'application et pouvez télécharger votre compte-rendu dans l'onglet Commandes.
+            </div>
+          </ion-accordion>
+
+          <ion-accordion value="faq-3">
+            <ion-item slot="header">
+              <ion-label>Dois-je être à jeun pour ma prise de sang ?</ion-label>
+            </ion-item>
+            <div class="accordion-content" slot="content">
+              Pour la plupart des bilans sanguins (glycémie, cholestérol, triglycérides), un jeûne de 10 à 12 heures est recommandé (l'eau reste autorisée). Consultez la fiche de l'examen pour les consignes précises.
+            </div>
+          </ion-accordion>
+
+          <ion-accordion value="faq-4">
+            <ion-item slot="header">
+              <ion-label>Comment modifier mon adresse ou mon créneau ?</ion-label>
+            </ion-item>
+            <div class="accordion-content" slot="content">
+              Vous pouvez ajuster l'adresse directement dans votre panier avant la validation, ou contacter l'assistance via WhatsApp si la commande a déjà été passée.
+            </div>
+          </ion-accordion>
+        </ion-accordion-group>
+      </div>
+    </div>
+
+  </div>
+</ion-content>

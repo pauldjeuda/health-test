@@ -1,66 +1,149 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Ajouter un test ou un pack</ion-title>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="no-border">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tab3" text="" icon="chevron-back-outline"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="add-nav-title">Administration Catalogue</ion-title>
+    <ion-buttons slot="end">
+      <button class="theme-trigger-btn-small" (click)="toggleTheme()" [attr.aria-label]="isDarkTheme ? 'Activer le mode clair' : 'Activer le mode sombre'">
+        <ion-icon [name]="isDarkTheme ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+      </button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  <ion-segment [(ngModel)]="selectedSegment" (ionChange)="onSegmentChange()">
-    <ion-segment-button value="test">
-      <ion-label>Test</ion-label>
-    </ion-segment-button>
-    <ion-segment-button value="pack">
-      <ion-label>Pack</ion-label>
-    </ion-segment-button>
-  </ion-segment>
+<ion-content [fullscreen]="true" class="add-content">
+  <div class="add-container">
+    
+    <!-- Segment Switcher -->
+    <div class="segment-container">
+      <ion-segment [(ngModel)]="selectedSegment" (ionChange)="onSegmentChange()" mode="ios">
+        <ion-segment-button value="test">
+          <ion-label>Créer un Examen</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="pack">
+          <ion-label>Créer un Pack</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
 
-  <!-- Formulaire pour ajouter un test -->
-  <form *ngIf="selectedSegment === 'test'" (ngSubmit)="addTest()">
-    <ion-item>
-      <ion-label position="floating">Nom</ion-label>
-      <ion-input type="text" [(ngModel)]="test.name" name="testName"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label position="floating">Description</ion-label>
-      <ion-input type="text" [(ngModel)]="test.description" name="testDescription"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label position="floating">Prix</ion-label>
-      <ion-input type="number" [(ngModel)]="test.price" name="testPrice"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label position="floating">Durée</ion-label>
-      <ion-input type="text" [(ngModel)]="test.time" name="testTime"></ion-input>
-    </ion-item>
-    <ion-button expand="block" type="submit">Ajouter le test</ion-button>
-  </form>
+    <!-- Form Test -->
+    <div class="form-card glass-card" *ngIf="selectedSegment === 'test'">
+      <div class="form-header">
+        <div class="form-icon-circle teal"><ion-icon name="flask-outline"></ion-icon></div>
+        <div>
+          <h3>Nouvel Examen Médical</h3>
+          <p>Ajoutez un test individuel au catalogue</p>
+        </div>
+      </div>
 
-  <!-- Formulaire pour ajouter un pack -->
-  <form *ngIf="selectedSegment === 'pack'" (ngSubmit)="addPack()">
-    <ion-item>
-      <ion-label position="floating">Nom</ion-label>
-      <ion-input type="text" [(ngModel)]="pack.name" name="packName"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label position="floating">Description</ion-label>
-      <ion-input type="text" [(ngModel)]="pack.description" name="packDescription"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label position="floating">Instruction</ion-label>
-      <ion-input type="text" [(ngModel)]="pack.instruction" name="packInstruction"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label position="floating">Liste des tests</ion-label>
-      <ion-input type="text" [(ngModel)]="pack.listTest" name="packListTest"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label position="floating">Prix</ion-label>
-      <ion-input type="number" [(ngModel)]="pack.price" name="packPrice"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-label position="floating">Durée</ion-label>
-      <ion-input type="text" [(ngModel)]="pack.time" name="packTime"></ion-input>
-    </ion-item>
-    <ion-button expand="block" type="submit">Ajouter le pack</ion-button>
-  </form>
+      <form (ngSubmit)="addTest()">
+        <div class="custom-input-group">
+          <label class="input-label" for="test-name">Intitulé de l'examen *</label>
+          <div class="input-wrapper">
+            <ion-icon name="medkit-outline"></ion-icon>
+            <input id="test-name" type="text" placeholder="ex: Glycémie à jeun" [(ngModel)]="test.name" name="name" required>
+          </div>
+        </div>
+
+        <div class="custom-input-group">
+          <label class="input-label" for="test-desc">Description médicale</label>
+          <div class="input-wrapper">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <input id="test-desc" type="text" placeholder="ex: Mesure du taux de glucose dans le sang" [(ngModel)]="test.description" name="description">
+          </div>
+        </div>
+
+        <div class="custom-input-group">
+          <label class="input-label" for="test-price">Tarif de l'examen (FCFA) *</label>
+          <div class="input-wrapper">
+            <ion-icon name="cash-outline"></ion-icon>
+            <input id="test-price" type="number" placeholder="ex: 5000" [(ngModel)]="test.price" name="price" required>
+          </div>
+        </div>
+
+        <div class="custom-input-group">
+          <label class="input-label" for="test-time">Délai moyen des résultats (en jours)</label>
+          <div class="input-wrapper">
+            <ion-icon name="time-outline"></ion-icon>
+            <input id="test-time" type="text" placeholder="ex: 1 ou 2" [(ngModel)]="test.time" name="time">
+          </div>
+        </div>
+
+        <ion-button type="submit" expand="block" class="btn-primary-gradient submit-btn" [disabled]="isSubmitting">
+          <ion-spinner *ngIf="isSubmitting" name="crescent" slot="start"></ion-spinner>
+          <span *ngIf="!isSubmitting">Publier l'examen</span>
+          <span *ngIf="isSubmitting">Publication...</span>
+        </ion-button>
+      </form>
+    </div>
+
+    <!-- Form Pack -->
+    <div class="form-card glass-card" *ngIf="selectedSegment === 'pack'">
+      <div class="form-header">
+        <div class="form-icon-circle amber"><ion-icon name="layers-outline"></ion-icon></div>
+        <div>
+          <h3>Nouveau Pack Médical</h3>
+          <p>Regroupez plusieurs tests dans un bilan complet</p>
+        </div>
+      </div>
+
+      <form (ngSubmit)="addPack()">
+        <div class="custom-input-group">
+          <label class="input-label" for="pack-name">Nom du pack de santé *</label>
+          <div class="input-wrapper">
+            <ion-icon name="layers-outline"></ion-icon>
+            <input id="pack-name" type="text" placeholder="ex: Bilan Santé Général Homme" [(ngModel)]="pack.name" name="packName" required>
+          </div>
+        </div>
+
+        <div class="custom-input-group">
+          <label class="input-label" for="pack-desc">Description générale</label>
+          <div class="input-wrapper">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <input id="pack-desc" type="text" placeholder="ex: Check-up complet annuel" [(ngModel)]="pack.description" name="packDesc">
+          </div>
+        </div>
+
+        <div class="custom-input-group">
+          <label class="input-label" for="pack-tests">Analyses incluses (séparées par virgules)</label>
+          <div class="input-wrapper">
+            <ion-icon name="list-outline"></ion-icon>
+            <input id="pack-tests" type="text" placeholder="ex: NFS, Glycémie, Créatinine, Cholestérol" [(ngModel)]="pack.listTest" name="packListTest">
+          </div>
+        </div>
+
+        <div class="custom-input-group">
+          <label class="input-label" for="pack-instruction">Consignes préalables</label>
+          <div class="input-wrapper">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            <input id="pack-instruction" type="text" placeholder="ex: Être strictement à jeun 12h" [(ngModel)]="pack.instruction" name="packInstruction">
+          </div>
+        </div>
+
+        <div class="custom-input-group">
+          <label class="input-label" for="pack-price">Tarif forfaitaire (FCFA) *</label>
+          <div class="input-wrapper">
+            <ion-icon name="cash-outline"></ion-icon>
+            <input id="pack-price" type="number" placeholder="ex: 25000" [(ngModel)]="pack.price" name="packPrice" required>
+          </div>
+        </div>
+
+        <div class="custom-input-group">
+          <label class="input-label" for="pack-time">Délai estimé (jours)</label>
+          <div class="input-wrapper">
+            <ion-icon name="time-outline"></ion-icon>
+            <input id="pack-time" type="text" placeholder="ex: 2" [(ngModel)]="pack.time" name="packTime">
+          </div>
+        </div>
+
+        <ion-button type="submit" expand="block" class="btn-primary-gradient submit-btn" [disabled]="isSubmitting">
+          <ion-spinner *ngIf="isSubmitting" name="crescent" slot="start"></ion-spinner>
+          <span *ngIf="!isSubmitting">Publier le pack</span>
+          <span *ngIf="isSubmitting">Publication...</span>
+        </ion-button>
+      </form>
+    </div>
+
+  </div>
 </ion-content>

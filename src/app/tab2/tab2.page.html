@@ -1,43 +1,151 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>
-      Your tests status
-    </ion-title>
+<ion-header class="ion-no-border main-app-header">
+  <ion-toolbar class="no-border">
+    <div class="header-inner">
+      <div class="header-brand-wrap">
+        <div class="header-logo-badge">
+          <img src="assets/images/healthtest-emblem.png" alt="HealthTest" class="header-logo-img">
+        </div>
+        <div class="user-greeting">
+          <span class="greeting-sub">HISTORIQUE MÉDICAL</span>
+          <h2 class="greeting-name">Mes commandes & résultats</h2>
+        </div>
+      </div>
+
+      <div class="header-actions-group">
+        <button class="theme-trigger-btn" (click)="toggleTheme()" [attr.aria-label]="isDarkTheme ? 'Activer le mode clair' : 'Activer le mode sombre'">
+          <ion-icon [name]="isDarkTheme ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+        </button>
+
+        <button class="cart-trigger-btn" (click)="openCart()" aria-label="Ouvrir le panier">
+          <ion-icon name="bag-handle-outline"></ion-icon>
+          <span class="cart-badge-count" *ngIf="cartItems?.length">{{ cartItems.length }}</span>
+        </button>
+      </div>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-  <ion-segment [(ngModel)]="selectedSegment" (ionChange)="filterTests(selectedSegment)">
-    <ion-segment-button value="all">
-      All
-    </ion-segment-button>
-    <ion-segment-button value="pending">
-      W. levy
-    </ion-segment-button>
-    <ion-segment-button value="paid">
-      W. paiement
-    </ion-segment-button>
-    <ion-segment-button value="result">
-      W. Result
-    </ion-segment-button>
-  </ion-segment>
+<ion-content [fullscreen]="true" class="orders-content">
+  <div class="orders-container">
+    
+    <!-- Filter Segments -->
+    <div class="segment-container">
+      <ion-segment [(ngModel)]="selectedSegment" (ionChange)="filterTests(selectedSegment)" mode="ios">
+        <ion-segment-button value="all">
+          <ion-label>Toutes</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="pending">
+          <ion-label>En attente</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="paid">
+          <ion-label>En cours</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="result">
+          <ion-label>Résultats</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
 
-  <ion-card *ngFor="let test of filteredTests" [class.test-status-pending]="test.status === 'pending'" [class.test-status-paid]="test.status === 'paid'" [class.test-status-result]="test.status === 'result'">
-    <ion-card-header>
-      <ion-icon name="close-circle" (click)="deleteTest(test)" color="primary" class="cancel"></ion-icon>
-      <ion-card-title>{{ test.date }}</ion-card-title>
-      <ion-card-subtitle> Prix: {{ test.totalCost }} FCFA</ion-card-subtitle>
-    </ion-card-header>
-    <ion-card-content>
-      <p *ngFor="let item of test.items">{{ item.name }} - {{ item.quantity }} pcs</p>
-      <p *ngIf="test.deliveryLocation">
-        <strong>Adresse de livraison:</strong> {{ test.deliveryLocation.address }}<br>
-        <strong>Coordonnées:</strong> {{ test.deliveryLocation.latitude }}, {{ test.deliveryLocation.longitude }}
-      </p>
-      <ion-button *ngIf="test.status === 'pending'" color="primary" expand="block">Waiting levy</ion-button>
-      <ion-button *ngIf="test.status === 'paid'" color="secondary" expand="block">Waiting paiement</ion-button>
-      <ion-button *ngIf="test.status === 'result'" color="success" expand="block">Waiting result</ion-button>
-    </ion-card-content>
-  </ion-card>
- 
+    <!-- Skeletons -->
+    <div *ngIf="isLoading" class="orders-list">
+      <div class="order-card-wrapper skeleton-card" *ngFor="let i of [0,1]">
+        <ion-skeleton-text animated style="width: 30%; height: 16px; border-radius: 8px;"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 70%; height: 22px; margin: 12px 0 8px;"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 100%; height: 40px; border-radius: 10px; margin: 12px 0;"></ion-skeleton-text>
+      </div>
+    </div>
+
+    <!-- Orders List -->
+    <div class="orders-list" *ngIf="!isLoading && filteredTests.length; else emptyOrdersState">
+      <div class="order-card-wrapper glass-card" *ngFor="let test of filteredTests">
+        <!-- Header row -->
+        <div class="order-card-header">
+          <div>
+            <span class="order-date-text">Commande du {{ test.date | date:'dd MMM yyyy à HH:mm' }}</span>
+            <h3 class="order-status-title">{{ getStatusTitle(test.status) }}</h3>
+          </div>
+          <div class="header-right-actions">
+            <span class="badge-pill" [ngClass]="getStatusBadgeClass(test.status)">
+              {{ test.status === 'result' ? 'Prêt' : (test.status === 'paid' ? 'En cours' : 'Planifié') }}
+            </span>
+            <button class="delete-btn" (click)="deleteTest(test, $event)" aria-label="Supprimer">
+              <ion-icon name="trash-outline"></ion-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4-Step Progress Stepper -->
+        <div class="order-stepper">
+          <div class="step-item" [class.completed]="getStatusStep(test.status) >= 1">
+            <div class="step-circle"><ion-icon name="receipt-outline"></ion-icon></div>
+            <span class="step-label">Reçue</span>
+          </div>
+          <div class="step-line" [class.active]="getStatusStep(test.status) >= 2"></div>
+
+          <div class="step-item" [class.completed]="getStatusStep(test.status) >= 2">
+            <div class="step-circle"><ion-icon name="medkit-outline"></ion-icon></div>
+            <span class="step-label">Infirmier</span>
+          </div>
+          <div class="step-line" [class.active]="getStatusStep(test.status) >= 3"></div>
+
+          <div class="step-item" [class.completed]="getStatusStep(test.status) >= 3">
+            <div class="step-circle"><ion-icon name="flask-outline"></ion-icon></div>
+            <span class="step-label">Laboratoire</span>
+          </div>
+          <div class="step-line" [class.active]="getStatusStep(test.status) >= 4"></div>
+
+          <div class="step-item" [class.completed]="getStatusStep(test.status) >= 4">
+            <div class="step-circle"><ion-icon name="checkmark-done-outline"></ion-icon></div>
+            <span class="step-label">Résultats</span>
+          </div>
+        </div>
+
+        <!-- Items Breakdown -->
+        <div class="order-items-box">
+          <div class="order-item-row" *ngFor="let item of test.items">
+            <div class="item-name-box">
+              <span class="bullet-dot"></span>
+              <span class="item-title">{{ item.name }}</span>
+            </div>
+            <span class="item-qty-price">x{{ item.quantity }} • {{ item.price * item.quantity }} FCFA</span>
+          </div>
+        </div>
+
+        <!-- Delivery location -->
+        <div class="order-delivery-meta" *ngIf="test.deliveryLocation?.address">
+          <ion-icon name="location-outline"></ion-icon>
+          <span>{{ test.deliveryLocation.address }}</span>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="order-card-bottom">
+          <div class="total-paid">
+            <span class="label">Montant total</span>
+            <strong>{{ test.totalCost }} FCFA</strong>
+          </div>
+
+          <button 
+            *ngIf="test.status === 'result'" 
+            class="action-results-btn" 
+            (click)="viewResultDetails(test)">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <span>Consulter le rapport</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <ng-template #emptyOrdersState>
+      <div class="empty-orders-view" *ngIf="!isLoading">
+        <div class="empty-icon-circle">
+          <ion-icon name="receipt-outline"></ion-icon>
+        </div>
+        <h3>Aucune commande enregistrée</h3>
+        <p>Vos examens commandés et vos comptes-rendus de résultats apparaîtront ici.</p>
+        <button class="goto-catalog-btn" routerLink="/tabs/tab1">Explorer le catalogue</button>
+      </div>
+    </ng-template>
+
+  </div>
 </ion-content>

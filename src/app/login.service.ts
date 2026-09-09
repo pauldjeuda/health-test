@@ -1,8 +1,12 @@
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from '@angular/fire/compat/auth';
 import { AngularFirestore } from '@angular/fire/compat/firestore';
-import { GoogleAuthProvider } from 'firebase/auth';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
+import { Capacitor } from '@capacitor/core';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/auth';
 import { Router } from '@angular/router';
+import { first, filter, timeout } from 'rxjs/operators';
 
 interface UserData {
   name?: string;
@@ -16,9 +20,74 @@ export class LoginService {
 
   constructor(private oAuth: AngularFireAuth, private fireBase: AngularFirestore, private router: Router) {}
 
-  GoogleAuthLogin(): Promise<any> {
-    return this.oAuth.signInWithPopup(new GoogleAuthProvider()).then((result) => {
-      this.setUserData(result.user);
+  async GoogleAuthLogin(): Promise<any> {
+    if (Capacitor.getPlatform() === 'web') {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      // Hybrid approach: start signInWithPopup AND listen to authState.
+      // The COOP error blocks Firebase's popup.closed polling, but the auth
+      // itself still completes via postMessage/BroadcastChannel. The authState
+      // listener catches the successful login even when the popup promise hangs.
+      return new Promise<any>((resolve, reject) => {
+        let resolved = false;
+
+        // Fallback: listen for Firebase auth state change
+        const authSub = this.oAuth.authState.pipe(
+          filter(user => !!user), // Only when a user appears
+          first(),
+          timeout(120000) // 2 min safety timeout
+        ).subscribe({
+          next: async (user) => {
+            if (resolved) return;
+            resolved = true;
+            await this.setUserData(user);
+            resolve({ user });
+          },
+          error: () => {
+            // Timeout or error — user probably cancelled
+            if (!resolved) {
+              resolved = true;
+              resolve(null);
+            }
+          }
+        });
+
+        // Primary: try signInWithPopup
+        this.oAuth.signInWithPopup(provider)
+          .then(async (result) => {
+            authSub.unsubscribe();
+            if (resolved) return; // Already handled by authState
+            resolved = true;
+            if (result?.user) {
+              await this.setUserData(result.user);
+              resolve(result);
+            } else {
+              resolve(null);
+            }
+          })
+          .catch((err) => {
+            authSub.unsubscribe();
+            if (resolved) return; // Already handled by authState
+            resolved = true;
+            // popup-closed-by-user is not a real error — user just cancelled
+            if (err?.code === 'auth/popup-closed-by-user' ||
+                err?.code === 'auth/cancelled-popup-request') {
+              resolve(null);
+            } else {
+              reject(err);
+            }
+          });
+      });
+    }
+
+    // Native Google sign-in via @capacitor-firebase/authentication.
+    return FirebaseAuthentication.signInWithGoogle().then(async (result) => {
+      if (!result.user) {
+        throw new Error('Google sign-in was cancelled or returned no user.');
+      }
+      await this.setUserData(result.user);
+      return result;
     });
   }
 
@@ -49,21 +118,40 @@ export class LoginService {
   }
 
   addUser(user: UserData) {
-    return this.fireBase.collection('user').doc(user.uid).set(user); // Utilisez set au lieu de add pour spécifier l'UID du document
+    return this.fireBase.collection('user').doc(user.uid).set(user);
   }
 
-  setUserData(user: any) {
-    this.fireBase.collection('user').doc(user.uid).valueChanges().subscribe((userData: any) => {
-      const userProfileData = {
-        uid: user.uid,
-        email: user.email,
-        name: userData?.name || user.displayName || '', // Utilisez le nom de l'utilisateur
-        photoURL: user.photoURL,
-        emailVerified: user.emailVerified
-      };
-      localStorage.setItem('user', JSON.stringify(userProfileData));
-      this.userName = userData?.name || user.displayName || ''; // Mettre à jour le nom de l'utilisateur
-    });
+  async setUserData(user: any): Promise<void> {
+    // The native plugin returns `photoUrl`, the Firebase web SDK returns `photoURL`.
+    const photoURL = user.photoURL ?? user.photoUrl ?? null;
+    const name = user.displayName || user.name || (user.email ? user.email.split('@')[0] : 'Patient');
+
+    const userProfileData = {
+      uid: user.uid,
+      email: user.email,
+      name,
+      photoURL,
+      emailVerified: user.emailVerified
+    };
+
+    // Save synchronously so guards and controllers immediately see the logged in user
+    localStorage.setItem('user', JSON.stringify(userProfileData));
+    this.userName = name;
+
+    try {
+      const snapshot = await this.fireBase.collection('user').doc(user.uid).get().toPromise();
+      const userData: any = snapshot && snapshot.exists ? snapshot.data() : null;
+
+      if (!userData) {
+        await this.addUser({ uid: user.uid, email: user.email ?? '', name });
+      } else if (userData?.name && userData.name !== name) {
+        userProfileData.name = userData.name;
+        this.userName = userData.name;
+        localStorage.setItem('user', JSON.stringify(userProfileData));
+      }
+    } catch (e) {
+      console.warn('Firestore profile sync error:', e);
+    }
   }
 
   setUserName(name: string) {
@@ -80,7 +168,10 @@ export class LoginService {
   }
 
   SignOut() {
-    return this.oAuth.signOut().then(() => {
+    return Promise.all([
+      this.oAuth.signOut(),
+      FirebaseAuthentication.signOut()
+    ]).then(() => {
       localStorage.removeItem('user');
       this.router.navigate(['login']);
     });

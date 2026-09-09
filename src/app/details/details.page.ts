@@ -1,58 +1,74 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AngularFirestore } from '@angular/fire/compat/firestore';
-import { Observable, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { Observable, Subscription } from 'rxjs';
 import { CartService } from '../cart.service';
-import { ActionSheetController, IonModal, ToastController } from '@ionic/angular';
+import { ToastController, NavController } from '@ionic/angular';
+import { ThemeService } from '../theme.service';
 
 @Component({
   selector: 'app-details',
   templateUrl: './details.page.html',
   styleUrls: ['./details.page.scss'],
 })
-export class DetailsPage implements OnInit {
+export class DetailsPage implements OnInit, OnDestroy {
   itemId: string | null = null;
   itemDetails$: Observable<any> | undefined;
-  // packId: string | null = null;
-  // packDetails$: Observable<any> | undefined;
-  packId: string | null = null;
-  pack$: Observable<any> | undefined;
- 
+  isDarkTheme: boolean = false;
+  private paramsSub?: Subscription;
+  private themeSub?: Subscription;
 
   constructor(
     private route: ActivatedRoute,
     private firestore: AngularFirestore,
     private cartService: CartService,
     private toastController: ToastController,
+    private navCtrl: NavController,
+    public themeService: ThemeService
   ) {}
 
   ngOnInit() {
-    this.route.paramMap.subscribe(params => {
+    this.themeSub = this.themeService.isDark$.subscribe(isDark => {
+      this.isDarkTheme = isDark;
+    });
+
+    this.paramsSub = this.route.paramMap.subscribe(params => {
       this.itemId = params.get('id');
       if (this.itemId) {
         this.itemDetails$ = this.firestore.doc<any>(`tests/${this.itemId}`).valueChanges();
-
-        
       }
-
-      // this.packId = params.get('id');
-      // if (this.packId) {
-      //   this.packDetails$ = this.firestore.doc<any>(`packs/${this.packId}`).valueChanges();
-      // }
     });
   }
-  async presentToast(message: string) {
+
+  ngOnDestroy() {
+    this.paramsSub?.unsubscribe();
+    this.themeSub?.unsubscribe();
+  }
+
+  toggleTheme() {
+    this.themeService.toggleTheme();
+  }
+
+  async addToCart(item: any) {
+    const itemToSave = {
+      ...item,
+      id: this.itemId || item.id
+    };
+    this.cartService.addToCart(itemToSave);
     const toast = await this.toastController.create({
-      message,
-      duration: 3000,
-      position: 'bottom'
+      message: `"${item.name}" ajouté à votre panier`,
+      duration: 2500,
+      position: 'bottom',
+      cssClass: 'custom-toast-success',
+      buttons: [
+        {
+          text: 'Voir le panier',
+          handler: () => {
+            this.navCtrl.navigateRoot('/tabs/tab1');
+          }
+        }
+      ]
     });
-    toast.present();
+    await toast.present();
   }
-  addToCart(item: any) {
-    this.cartService.addToCart(item);
-    this.presentToast('Article ajouté au panier');
-  }
-
 }

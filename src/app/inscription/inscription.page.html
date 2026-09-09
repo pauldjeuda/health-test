@@ -1,42 +1,122 @@
-<ion-header [translucent]="true">
-
+<ion-header class="ion-no-border">
+  <ion-toolbar class="no-border">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/login" text="" icon="chevron-back-outline"></ion-back-button>
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <button class="theme-trigger-btn-small" (click)="toggleTheme()" [attr.aria-label]="isDarkTheme ? 'Activer le mode clair' : 'Activer le mode sombre'">
+        <ion-icon [name]="isDarkTheme ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/login" icon="chevron-back-circle"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Enregistrement</ion-title>
-  </ion-toolbar>
-  
-  
-    <ion-buttons slot="start">
-      
-        <ion-icon routerLink="/login" name="chevron-back-circle"></ion-icon>
-     
-    </ion-buttons>
-    <div class="head">
-      <ion-img class="logo" src="assets\images\logo.png" alt="i-shop logo">
-      </ion-img>
-      <ion-label class="titre" color="primary">S'inscrire</ion-label>
+<ion-content [fullscreen]="true" class="register-content">
+  <div class="register-container">
+    <!-- Header Brand -->
+    <div class="auth-header">
+      <div class="logo-badge">
+        <img src="assets/images/healthtest-emblem.png" alt="HealthTest" class="auth-logo-img">
+      </div>
+      <span class="badge-pill badge-teal">Nouveau patient</span>
+      <h1 class="auth-title">Créer votre compte</h1>
+      <p class="auth-subtitle">Accédez à vos examens médicaux à domicile</p>
     </div>
-  
-  <ion-list class="form">
 
-    <ion-input placeholder="Nom"  type="text" [(ngModel)]="name"></ion-input>
-    <ion-input placeholder="Email" type="text" [(ngModel)]="email"></ion-input>
-    <ion-input placeholder="Mot-de-passe" type="Password" [(ngModel)]="password"></ion-input>
-   
-  </ion-list>
+    <!-- Register Card -->
+    <div class="auth-card glass-card">
+      <form (ngSubmit)="signUp()">
+        <!-- Name Field -->
+        <div class="custom-input-group">
+          <label class="input-label" for="reg-name">Nom complet</label>
+          <div class="input-wrapper">
+            <ion-icon name="person-outline"></ion-icon>
+            <input 
+              id="reg-name"
+              type="text" 
+              placeholder="ex: Marie Dupont" 
+              [(ngModel)]="name" 
+              name="name" 
+              autocomplete="name"
+              required>
+          </div>
+        </div>
 
-  <ion-button id="button" (click)=" signUp()"  class="butt">S'inscrire</ion-button>
-  
-   
-     
-    <div >Deja un compte ?<span id="org" routerLink="/login">  Connectez vous</span></div>
-    
-      
+        <!-- Email Field -->
+        <div class="custom-input-group">
+          <label class="input-label" for="reg-email">Adresse email</label>
+          <div class="input-wrapper">
+            <ion-icon name="mail-outline"></ion-icon>
+            <input 
+              id="reg-email"
+              type="email" 
+              placeholder="ex: marie.dupont@email.com" 
+              [(ngModel)]="email" 
+              name="email" 
+              autocomplete="email"
+              required>
+          </div>
+        </div>
 
+        <!-- Password Field -->
+        <div class="custom-input-group">
+          <label class="input-label" for="reg-password">Mot de passe (6 caractères min.)</label>
+          <div class="input-wrapper">
+            <ion-icon name="lock-closed-outline"></ion-icon>
+            <input 
+              id="reg-password"
+              [type]="showPassword ? 'text' : 'password'" 
+              placeholder="••••••••" 
+              [(ngModel)]="password" 
+              name="password"
+              autocomplete="new-password"
+              required>
+            <button type="button" class="toggle-pass-btn" (click)="togglePasswordVisibility()" aria-label="Afficher le mot de passe">
+              <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </button>
+          </div>
+        </div>
 
+        <!-- Submit Button -->
+        <ion-button 
+          type="submit" 
+          expand="block" 
+          class="btn-primary-gradient submit-btn" 
+          [disabled]="isLoading || isGoogleLoading">
+          <ion-spinner *ngIf="isLoading" name="crescent" slot="start"></ion-spinner>
+          <span *ngIf="!isLoading">Créer mon compte</span>
+          <span *ngIf="isLoading">Création en cours...</span>
+        </ion-button>
+      </form>
+
+      <!-- Divider -->
+      <div class="or-divider">
+        <span class="line"></span>
+        <span class="text">OU AVEC</span>
+        <span class="line"></span>
+      </div>
+
+      <!-- Google Sign In -->
+      <button 
+        type="button" 
+        class="google-btn" 
+        (click)="loginWithGoogle()" 
+        [disabled]="isLoading || isGoogleLoading">
+        <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+        </svg>
+        <span *ngIf="!isGoogleLoading">S'inscrire avec Google</span>
+        <span *ngIf="isGoogleLoading">Connexion Google...</span>
+      </button>
+
+      <!-- Switch to login -->
+      <div class="auth-switch">
+        <span>Vous avez déjà un compte ?</span>
+        <a routerLink="/login">Se connecter</a>
+      </div>
+    </div>
+  </div>
+</ion-content>
