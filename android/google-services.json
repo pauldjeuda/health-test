@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "759217319139",
+    "project_id": "health-test-a978b",
+    "storage_bucket": "health-test-a978b.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:759217319139:android:bf00c3cda3ba1e54f869d6",
+        "android_client_info": {
+          "package_name": "com.healthtest.mobile"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "759217319139-174t6brorpndl2retfhpgmiv0bqgmgqs.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvmJSBY4easmi4dfkeR_OfH31OUCtgHXM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "759217319139-174t6brorpndl2retfhpgmiv0bqgmgqs.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "759217319139-uj6tit9d1kfpn8v30q9vu2qjpj4motl1.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.sigma.healthTest"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
