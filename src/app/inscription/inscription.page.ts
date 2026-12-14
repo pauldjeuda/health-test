@@ -11,7 +11,8 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./inscription.page.scss'],
 })
 export class InscriptionPage implements OnInit, OnDestroy {
-  name: string = '';
+  firstName: string = '';
+  lastName: string = '';
   email: string = '';
   password: string = '';
   showPassword: boolean = false;
@@ -46,7 +47,7 @@ export class InscriptionPage implements OnInit, OnDestroy {
   }
 
   async signUp() {
-    if (!this.name.trim() || !this.email.trim() || !this.password.trim()) {
+    if (!this.firstName.trim() || !this.lastName.trim() || !this.email.trim() || !this.password.trim()) {
       this.presentToast('Veuillez remplir tous les champs.', 'error');
       return;
     }
@@ -58,7 +59,8 @@ export class InscriptionPage implements OnInit, OnDestroy {
 
     this.isLoading = true;
     try {
-      await this.loginService.PwdEmailAuthRegister(this.email.trim(), this.password, this.name.trim());
+      const fullName = `${this.firstName.trim()} ${this.lastName.trim()}`;
+      await this.loginService.PwdEmailAuthRegister(this.email.trim(), this.password, fullName);
       this.isLoading = false;
       this.presentToast('Compte créé avec succès ! Un email de confirmation vous a été envoyé.', 'success');
       this.router.navigateByUrl('/tabs');
@@ -84,8 +86,8 @@ export class InscriptionPage implements OnInit, OnDestroy {
       }
     } catch (error: any) {
       this.isGoogleLoading = false;
-      console.error('Google login error:', error);
-      this.presentToast('Connexion Google impossible. Veuillez réessayer.', 'error');
+      const message = this.loginService.getGoogleAuthErrorMessage(error);
+      if (message) this.presentToast(message, 'error');
     }
   }
 

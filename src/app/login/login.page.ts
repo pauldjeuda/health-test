@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { ToastController, LoadingController } from '@ionic/angular';
+import { ToastController } from '@ionic/angular';
 import { LoginService } from '../login.service';
 import { ThemeService } from '../theme.service';
 import { Subscription } from 'rxjs';
@@ -23,7 +23,6 @@ export class LoginPage implements OnInit, OnDestroy {
     private loginService: LoginService,
     private router: Router,
     private toastController: ToastController,
-    private loadingCtrl: LoadingController,
     public themeService: ThemeService
   ) { }
 
@@ -81,8 +80,8 @@ export class LoginPage implements OnInit, OnDestroy {
       // If res is null, user cancelled the popup — do nothing
     } catch (error: any) {
       this.isGoogleLoading = false;
-      console.error('Google login error:', error);
-      this.presentToast('Connexion Google impossible. Veuillez réessayer.', 'error');
+      const message = this.loginService.getGoogleAuthErrorMessage(error);
+      if (message) this.presentToast(message, 'error');
     }
   }
 

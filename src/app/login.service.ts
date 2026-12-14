@@ -81,14 +81,73 @@ export class LoginService {
       });
     }
 
-    // Native Google sign-in via @capacitor-firebase/authentication.
-    return FirebaseAuthentication.signInWithGoogle().then(async (result) => {
-      if (!result.user) {
-        throw new Error('Google sign-in was cancelled or returned no user.');
-      }
-      await this.setUserData(result.user);
-      return result;
+    // KIV's native flow uses the Capacitor Firebase plugin with a bounded wait.
+    // This app also uses AngularFire for guards and Firestore, so exchange the
+    // native Google credential for a Firebase JS SDK session before continuing.
+    const nativeResult = await this.withTimeout(
+      FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true }),
+      120_000
+    );
+    const nativeCredential = nativeResult.credential;
+    if (!nativeCredential || (!nativeCredential.idToken && !nativeCredential.accessToken)) {
+      const error: any = new Error('Google did not return an authentication credential.');
+      error.code = 'google/missing-credential';
+      throw error;
+    }
+
+    const googleCredential = firebase.auth.GoogleAuthProvider.credential(
+      nativeCredential.idToken ?? null,
+      nativeCredential.accessToken ?? null
+    );
+    const result = await this.oAuth.signInWithCredential(googleCredential);
+    if (!result.user) {
+      const error: any = new Error('Firebase returned no signed-in user.');
+      error.code = 'google/missing-user';
+      throw error;
+    }
+    await this.setUserData(result.user);
+    return result;
+  }
+
+  private withTimeout<T>(promise: Promise<T>, milliseconds: number): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      const timeoutId = setTimeout(() => {
+        const error: any = new Error('Google sign-in timed out.');
+        error.code = 'timeout';
+        reject(error);
+      }, milliseconds);
+
+      promise.then(
+        value => { clearTimeout(timeoutId); resolve(value); },
+        error => { clearTimeout(timeoutId); reject(error); }
+      );
     });
+  }
+
+  /** Returns null when the user dismissed Google sign-in. */
+  getGoogleAuthErrorMessage(error: any): string | null {
+    const code = String(error?.code ?? '').toLowerCase();
+    const details = `${code} ${String(error?.message ?? '')}`.toLowerCase();
+
+    if (code.includes('cancel') || details.includes('sign_in_canceled') || details.includes('popup-closed-by-user')) {
+      return null;
+    }
+    if (code === 'timeout') {
+      return 'La connexion Google prend trop de temps. Vérifiez votre réseau puis réessayez.';
+    }
+    if (details.includes('operation-not-allowed')) {
+      return 'La connexion Google doit être activée dans les paramètres Firebase du projet.';
+    }
+    if (code === 'google/missing-credential' || code === 'google/missing-user' ||
+        details.includes('developer_error') || details.includes('default_web_client_id') ||
+        details.includes('google-services.json') || details.includes('sha') ||
+        /(^|[^0-9])10([^0-9]|$)/.test(details)) {
+      return 'La configuration Google de cette version Android est incomplète. Vérifiez le client OAuth Android et sa signature SHA-1 dans Firebase.';
+    }
+    if (details.includes('network') || details.includes('unavailable')) {
+      return 'Connexion réseau indisponible. Vérifiez votre connexion puis réessayez.';
+    }
+    return 'Connexion Google impossible pour le moment. Veuillez réessayer.';
   }
 
   PwdEmailAuthLogin(email: string, password: string): Promise<any> {

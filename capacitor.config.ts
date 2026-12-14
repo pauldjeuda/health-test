@@ -5,6 +5,9 @@ const config: CapacitorConfig = {
   appName: 'HealthTest',
   webDir: 'www',
   plugins: {
+    FirebaseAuthentication: {
+      providers: ['google.com']
+    },
     SplashScreen: {
       launchShowDuration: 2000,
       launchAutoHide: true,
