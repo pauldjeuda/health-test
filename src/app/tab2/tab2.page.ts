@@ -117,7 +117,7 @@ export class Tab2Page implements OnInit, OnDestroy {
           this.loadError = error?.code === 'unauthenticated'
             ? 'Votre session n’est plus reconnue. Reconnectez-vous puis réessayez.'
             : error?.code === 'permission-denied'
-              ? 'Firebase refuse l’accès à vos commandes. Vérifiez les règles Firestore et le champ uid des demandes.'
+              ? 'Firebase refuse l’accès à vos commandes. Vérifiez votre connexion, les règles Firestore et le champ uid des demandes.'
               : 'Vos commandes ne peuvent pas être chargées pour le moment. Vérifiez votre connexion puis réessayez.';
         }
       });

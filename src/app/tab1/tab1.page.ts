@@ -94,7 +94,7 @@ export class Tab1Page implements OnInit, OnDestroy {
     else this.packsLoaded = true;
     this.catalogNeedsLogin = error?.code === 'unauthenticated';
     if (error?.code === 'permission-denied') {
-      this.catalogError = `Firebase refuse la lecture de « ${collection} ». Vérifiez les règles Firestore publiées sur le projet health-test-a978b.`;
+      this.catalogError = `Firebase refuse la lecture de « ${collection} ». Vérifiez votre connexion et les règles Firestore du projet health-test-a978b.`;
     } else if (this.catalogNeedsLogin) {
       this.catalogError = 'Votre session HealthTest n’est plus reconnue. Reconnectez-vous pour consulter le catalogue.';
     } else {
