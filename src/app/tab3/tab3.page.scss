@@ -340,10 +340,9 @@
       max-width: 340px;
       height: auto;
       max-height: none;
-      border-radius: 18px;
-      object-fit: cover;
-      margin-bottom: 8px;
-      box-shadow: 0 8px 18px rgba(32, 61, 46, 0.12);
+      object-fit: contain;
+      margin: 0 auto 8px;
+      filter: drop-shadow(0 8px 18px rgba(32, 61, 46, 0.12));
     }
 
     .brand-tagline {

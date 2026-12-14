@@ -60,17 +60,9 @@
   .auth-brand-lockup {
     position: relative;
     z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    width: 178px;
-    max-width: 70%;
-    min-height: 48px;
-    padding: 3px 9px;
-    margin-bottom: 15px;
-    border: 1px solid rgba(248, 247, 239, 0.72);
-    border-radius: 13px;
-    background: #f8f7ef;
-    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.13);
+    display: block;
+    width: min(100%, 178px);
+    margin: 0 auto 15px;
   }
 
   .auth-lockup-img {
@@ -303,7 +295,7 @@
 @media (max-height: 740px) {
   .auth-shell { padding-top: calc(env(safe-area-inset-top) + 4px); }
   .auth-hero { min-height: 195px; padding-top: 17px; padding-bottom: 27px; }
-  .auth-hero .auth-brand-lockup { width: 158px; min-height: 42px; margin-bottom: 10px; }
+  .auth-hero .auth-brand-lockup { width: min(100%, 158px); margin-bottom: 10px; }
   .auth-card { padding-top: 38px; }
   .auth-card .or-divider { margin-top: 16px; margin-bottom: 14px; }
   .auth-card .custom-input-group { margin-bottom: 10px; }

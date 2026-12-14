@@ -1,7 +1,7 @@
 <ion-header class="ion-no-border"><ion-toolbar class="no-border flow-toolbar"><ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab3" text="" icon="chevron-back-outline"></ion-back-button></ion-buttons><ion-title>Mes informations</ion-title></ion-toolbar></ion-header>
 <ion-content [fullscreen]="true" class="ht-page auth-flow-content">
   <div class="auth-flow-wrap profile-edit-wrap">
-    <img class="auth-brand-icon" src="assets/images/healthtest-app-icon.png" alt="HealthTest">
+    <img class="auth-brand-icon" src="assets/images/healthtest-ui-icon.png" alt="HealthTest">
     <span class="ht-eyebrow">Compte patient</span><h1 class="ht-title">Vos informations.</h1><p class="ht-subtitle">Votre nom est utilisé pour personnaliser votre espace et faciliter le contact autour de vos prélèvements.</p>
     <form class="ht-panel reset-form" (ngSubmit)="save()">
       <label for="profile-name">Nom complet</label><div class="reset-input"><ion-icon name="person-outline"></ion-icon><input id="profile-name" type="text" [(ngModel)]="name" name="name" autocomplete="name" required></div>

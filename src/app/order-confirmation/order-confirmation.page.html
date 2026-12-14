@@ -15,7 +15,7 @@
       </div>
       <ion-button expand="block" class="btn-primary-gradient confirmation-primary" routerLink="/tabs/tab2">Suivre ma demande <ion-icon name="arrow-forward-outline" slot="end"></ion-icon></ion-button>
       <a class="ht-inline-link" routerLink="/tabs/tab1">Retour au catalogue</a>
-      <img class="confirmation-logo" src="assets/images/healthtest-app-icon.png" alt="HealthTest">
+      <img class="confirmation-logo" src="assets/images/healthtest-ui-icon.png" alt="HealthTest">
     </div>
     </ng-container>
     <ng-template #unavailableConfirmation><div class="confirmation-wrap detail-unavailable"><ion-icon [name]="order.__state === 'error' ? 'cloud-offline-outline' : 'receipt-outline'"></ion-icon><span class="ht-eyebrow">Confirmation</span><h1 class="ht-title">{{ order.__state === 'error' ? 'Confirmation indisponible.' : 'Demande introuvable.' }}</h1><p class="ht-subtitle">{{ order.__state === 'error' ? 'La confirmation n’a pas pu être chargée. Retrouvez la demande dans vos commandes.' : 'La commande n’a pas pu être retrouvée dans votre compte.' }}</p><ion-button *ngIf="order.__state === 'error'" fill="outline" (click)="retryOrder()">Réessayer</ion-button><ion-button class="btn-primary-gradient" routerLink="/tabs/tab2">Mes commandes</ion-button><a class="ht-inline-link" routerLink="/tabs/tab1">Retour au catalogue</a></div></ng-template>
