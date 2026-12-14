@@ -1,0 +1,20 @@
+<ion-header class="ion-no-border"><ion-toolbar class="no-border flow-toolbar"><ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab3" text="" icon="chevron-back-outline"></ion-back-button></ion-buttons><ion-title>Suivi des prélèvements</ion-title></ion-toolbar></ion-header>
+<ion-content [fullscreen]="true" class="ht-page flow-content">
+  <div class="ht-container control-container">
+    <section class="control-hero"><span class="ht-eyebrow">Espace équipe</span><h1>Le suivi des demandes.</h1><p>Mettez à jour chaque étape. Le patient verra la progression dans son espace.</p><div class="control-count"><strong>{{ orders.length }}</strong><span>demandes enregistrées</span></div></section>
+    <div class="segment-container control-filter"><ion-segment [(ngModel)]="selectedFilter" (ionChange)="applyFilter()" mode="ios"><ion-segment-button value="all"><ion-label>Toutes</ion-label></ion-segment-button><ion-segment-button value="active"><ion-label>En cours</ion-label></ion-segment-button><ion-segment-button value="result"><ion-label>Résultats</ion-label></ion-segment-button></ion-segment></div>
+
+    <div class="control-skeleton" *ngIf="isLoading"><ion-skeleton-text animated style="width:100%;height:210px;border-radius:24px"></ion-skeleton-text><ion-skeleton-text animated style="width:100%;height:210px;border-radius:24px;margin-top:12px"></ion-skeleton-text></div>
+    <div class="control-empty ht-panel" *ngIf="!isLoading && !filteredOrders.length"><ion-icon name="receipt-outline"></ion-icon><h2>Aucune demande à afficher</h2><p>Les nouvelles commandes apparaîtront ici.</p></div>
+
+    <article class="delivery-order-card ht-panel" *ngFor="let order of filteredOrders">
+      <div class="delivery-order-head"><div><span class="ht-eyebrow">#{{ order.id | slice:0:8 }} · {{ formatDate(order.date) }}</span><h2>{{ order.items?.length || 0 }} prestation{{ order.items?.length === 1 ? '' : 's' }}</h2></div><strong class="delivery-total">{{ order.totalCost | number:'1.0-0' }} <small>FCFA</small></strong></div>
+      <div class="delivery-requested"><ion-icon name="calendar-outline"></ion-icon><span>{{ formatDate(order.requestedDate) }} · {{ order.requestedTime || 'Créneau à convenir' }}</span></div>
+      <div class="delivery-requested"><ion-icon name="location-outline"></ion-icon><span>{{ order.deliveryLocation?.address || 'Adresse non renseignée' }}</span></div>
+      <div class="delivery-item-list"><span *ngFor="let item of order.items">{{ item.name }} ×{{ item.quantity }}</span></div>
+      <div class="status-control"><div><span class="ht-eyebrow">État du prélèvement</span><strong>{{ statusLabel(order.status) }}</strong></div><ion-select [value]="editorStatus(order.status)" interface="action-sheet" aria-label="Modifier le statut" (ionChange)="updateStatus(order, $event.detail.value)" [disabled]="isUpdating(order.id)"><ion-select-option *ngFor="let status of statuses" [value]="status.value">{{ status.label }}</ion-select-option></ion-select></div>
+      <div class="report-editor" *ngIf="order.status === 'result'"><label [for]="'report-' + order.id">Lien sécurisé du compte-rendu</label><div><input [id]="'report-' + order.id" type="url" [(ngModel)]="reportUrlDraft[order.id]" placeholder="https://…"><button type="button" (click)="saveReportUrl(order)" [disabled]="isUpdating(order.id)">Enregistrer</button></div><span *ngIf="order.resultUrl">Le patient peut maintenant consulter ce document.</span></div>
+      <div class="update-state" *ngIf="isUpdating(order.id)"><ion-spinner name="crescent"></ion-spinner><span>Enregistrement…</span></div>
+    </article>
+  </div>
+</ion-content>

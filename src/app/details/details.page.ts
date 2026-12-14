@@ -64,7 +64,7 @@ export class DetailsPage implements OnInit, OnDestroy {
         {
           text: 'Voir le panier',
           handler: () => {
-            this.navCtrl.navigateRoot('/tabs/tab1');
+            this.navCtrl.navigateRoot('/cart');
           }
         }
       ]

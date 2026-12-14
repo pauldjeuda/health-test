@@ -19,35 +19,26 @@ export class InitPage implements OnInit {
 
   slides: OnboardingSlide[] = [
     {
-      badge: 'Analyses Médicales 2.0',
-      title: 'Vos bilans de santé en toute simplicité',
-      subtitle: 'Commandez des examens fiables (glycémie, MST, bilan complet, etc.) sans attente en laboratoire.',
-      icon: 'flask-outline',
+      badge: 'Simple & proche',
+      title: 'Des analyses à domicile.',
+      subtitle: 'Choisissez vos examens. Un professionnel de santé se déplace chez vous.',
+      icon: 'home-outline',
       gradientClass: 'gradient-teal'
     },
     {
-      badge: 'Confort Absolu',
-      title: 'Prélèvement chez vous par un infirmier',
-      subtitle: 'Un professionnel de santé qualifié intervient à l’adresse et au créneau de votre convenance.',
-      icon: 'home-outline',
-      gradientClass: 'gradient-blue'
-    },
-    {
-      badge: 'Sécurité & Vitesse',
-      title: 'Résultats certifiés disponibles en ligne',
-      subtitle: 'Suivez le traitement de vos échantillons en temps réel et recevez vos résultats médicaux sécurisés.',
+      badge: 'Suivi sécurisé',
+      title: 'Suivez chaque étape.',
+      subtitle: 'Retrouvez vos demandes et vos comptes-rendus dans un seul espace.',
       icon: 'shield-checkmark-outline',
-      gradientClass: 'gradient-purple'
+      gradientClass: 'gradient-teal'
     }
   ];
 
   constructor(private router: Router) { }
 
   ngOnInit() {
-    // Si l'utilisateur est déjà connecté, on peut le rediriger
-    const user = localStorage.getItem('user');
-    if (user) {
-      this.router.navigateByUrl('/tabs');
+    if (localStorage.getItem('healthtest-onboarding-seen') === 'true') {
+      this.openApp();
     }
   }
 
@@ -64,7 +55,13 @@ export class InitPage implements OnInit {
   }
 
   goToLogin() {
-    this.router.navigateByUrl('/login');
+    localStorage.setItem('healthtest-onboarding-seen', 'true');
+    this.openApp();
+  }
+
+  private openApp() {
+    const destination = localStorage.getItem('user') ? '/tabs/tab1' : '/login';
+    this.router.navigateByUrl(destination);
   }
 
   goToRegister() {

@@ -1,0 +1,13 @@
+.confirmation-content { --background:var(--app-bg); }
+.confirmation-wrap { display:flex; min-height:100%; max-width:520px; flex-direction:column; align-items:center; justify-content:center; margin:0 auto; padding:42px 22px calc(28px + env(safe-area-inset-bottom)); text-align:center; }
+.confirmation-mark { display:grid; width:76px; height:76px; place-items:center; margin-bottom:24px; border:8px solid #e1e9d9; border-radius:50%; color:#f7f6ed; background:#203d2e; font-size:36px; box-shadow:0 12px 24px rgba(32,61,46,.16); animation:badgePop .38s cubic-bezier(.34,1.56,.64,1); }
+.confirmation-wrap > .ht-title { max-width:390px; margin-top:8px; font-size:30px; }
+.confirmation-wrap > .ht-subtitle { max-width:360px; margin:11px 0 22px; }
+.confirmation-card { width:100%; padding:9px 17px; text-align:left; }
+.confirmation-card > div { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding:11px 0; border-bottom:1px solid var(--app-border); color:var(--app-text-muted); font-size:11px; }
+.confirmation-card > div:last-child { border-bottom:0; }
+.confirmation-card strong { max-width:64%; color:var(--app-text); font-size:11px; text-align:right; text-transform:capitalize; }
+.confirmation-card .confirmation-total { align-items:center; padding-top:15px; font-weight:800; }
+.confirmation-card .confirmation-total strong { color:#203d2e; font-size:15px; }
+.confirmation-primary { width:100%; height:52px; margin:19px 0 12px; }
+.confirmation-logo { width:42px; height:42px; margin-top:28px; border-radius:14px; }

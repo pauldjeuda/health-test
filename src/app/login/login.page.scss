@@ -19,14 +19,14 @@
   .logo-badge {
     width: 72px;
     height: 72px;
-    background: linear-gradient(135deg, rgba(13, 148, 136, 0.12) 0%, rgba(14, 165, 233, 0.1) 100%);
-    border: 2px solid rgba(13, 148, 136, 0.22);
+    background: linear-gradient(135deg, rgba(113, 137, 106, 0.12) 0%, rgba(14, 165, 233, 0.1) 100%);
+    border: 2px solid rgba(113, 137, 106, 0.22);
     border-radius: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 16px;
-    box-shadow: 0 8px 24px -4px rgba(13, 148, 136, 0.25);
+    box-shadow: 0 8px 24px -4px rgba(113, 137, 106, 0.25);
     padding: 8px;
 
     .auth-logo-img {
@@ -143,3 +143,6 @@
     color: var(--ion-color-primary);
   }
 }
+
+.forgot-password-row { display:flex; justify-content:flex-end; margin:-5px 2px 14px; }
+.forgot-password-row a { color:#55704e; font-size:11px; font-weight:700; text-decoration:none; }

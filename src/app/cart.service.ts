@@ -1,61 +1,58 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root'
-})
+export interface DeliveryLocation {
+  address: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+@Injectable({ providedIn: 'root' })
 export class CartService {
-  private cartItemsSubject = new BehaviorSubject<any[]>([]);
+  private readonly storageKey = 'healthtest-cart';
+  private cartItemsSubject = new BehaviorSubject<any[]>(this.readCart());
   cartItems$: Observable<any[]> = this.cartItemsSubject.asObservable();
+  private deliveryLocation?: DeliveryLocation;
 
-  private openCartSubject = new BehaviorSubject<boolean>(false);
-  openCart$: Observable<boolean> = this.openCartSubject.asObservable();
-
-  triggerOpenCart(): void {
-    this.openCartSubject.next(true);
-  }
-
-  resetOpenCart(): void {
-    this.openCartSubject.next(false);
-  }
-
-  getItems(): any[] {
-    return this.cartItemsSubject.getValue();
-  }
+  getItems(): any[] { return this.cartItemsSubject.getValue(); }
 
   addToCart(item: any): void {
-    const cartItems = this.getItems();
-    const existingItem = cartItems.find(cartItem => cartItem.id === item.id);
-    if (existingItem) {
-      this.cartItemsSubject.next(cartItems.map(cartItem =>
-        cartItem.id === item.id
-          ? { ...cartItem, quantity: cartItem.quantity + 1 }
-          : cartItem
-      ));
-    } else {
-      this.cartItemsSubject.next([...cartItems, { ...item, quantity: 1 }]);
-    }
+    const current = this.getItems();
+    const existing = current.find(cartItem => cartItem.id === item.id);
+    const next = existing
+      ? current.map(cartItem => cartItem.id === item.id ? { ...cartItem, quantity: cartItem.quantity + 1 } : cartItem)
+      : [...current, { ...item, quantity: 1 }];
+    this.publish(next);
   }
 
   updateQuantity(item: any, quantity: number): void {
-    const cartItems = this.getItems();
-    this.cartItemsSubject.next(cartItems.map(cartItem =>
-      cartItem.id === item.id
-        ? { ...cartItem, quantity: Math.max(1, Math.floor(quantity)) }
-        : cartItem
-    ));
+    const next = this.getItems().map(cartItem => cartItem.id === item.id
+      ? { ...cartItem, quantity: Math.max(1, Math.floor(quantity)) }
+      : cartItem);
+    this.publish(next);
   }
 
-  removeFromCart(item: any): void {
-    const cartItems = this.getItems();
-    this.cartItemsSubject.next(cartItems.filter(cartItem => cartItem.id !== item.id));
-  }
+  removeFromCart(item: any): void { this.publish(this.getItems().filter(cartItem => cartItem.id !== item.id)); }
 
   calculateTotal(): number {
-    return this.getItems().reduce((total, cartItem) => total + (cartItem.price * cartItem.quantity), 0);
+    return this.getItems().reduce((total, item) => total + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
   }
 
-  clearCart(): void {
-    this.cartItemsSubject.next([]);
+  setDeliveryLocation(location: DeliveryLocation): void { this.deliveryLocation = location; }
+  getDeliveryLocation(): DeliveryLocation | undefined { return this.deliveryLocation; }
+  clearDeliveryLocation(): void { this.deliveryLocation = undefined; }
+
+  clearCart(): void { this.publish([]); }
+
+  private publish(items: any[]) {
+    this.cartItemsSubject.next(items);
+    try { localStorage.setItem(this.storageKey, JSON.stringify(items)); } catch { /* Keep the live cart usable if storage is unavailable. */ }
+  }
+
+  private readCart(): any[] {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.storageKey) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch { return []; }
   }
 }

@@ -97,6 +97,24 @@ export class LoginService {
     });
   }
 
+  sendPasswordResetEmail(email: string): Promise<void> {
+    return this.oAuth.sendPasswordResetEmail(email);
+  }
+
+  async updatePatientName(name: string): Promise<void> {
+    const user = await this.oAuth.currentUser;
+    if (!user) throw new Error('Utilisateur non connecté.');
+    await user.updateProfile({ displayName: name });
+    await this.fireBase.collection('user').doc(user.uid).set({
+      uid: user.uid,
+      email: user.email ?? '',
+      name
+    }, { merge: true });
+    const saved = JSON.parse(localStorage.getItem('user') || '{}');
+    localStorage.setItem('user', JSON.stringify({ ...saved, uid: user.uid, email: user.email, name }));
+    this.userName = name;
+  }
+
   PwdEmailAuthRegister(email: string, password: string, name: string): Promise<any> {
     return this.oAuth.createUserWithEmailAndPassword(email, password).then((result) => {
       if (result.user) {

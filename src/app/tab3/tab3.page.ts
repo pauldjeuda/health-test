@@ -7,6 +7,8 @@ import { Subscription } from 'rxjs';
 
 import { ThemeService } from '../theme.service';
 import { CartService } from '../cart.service';
+import { AppRelease, AppUpdateService, ReleaseCheck } from '../app-update.service';
+import { PluginListenerHandle } from '@capacitor/core';
 
 @Component({
   selector: 'app-tab3',
@@ -20,7 +22,16 @@ export class Tab3Page implements OnInit, OnDestroy {
   photoURL: string | null = null;
   ordersCount: number = 0;
   isDarkTheme: boolean = false;
+  isAdmin = false;
   cartItems: any[] = [];
+  appVersion = '1.0.0';
+  checkingForUpdate = false;
+  installingUpdate = false;
+  updateProgress = 0;
+  updateMessage = '';
+  updateError = '';
+  releaseCheck?: ReleaseCheck;
+  private updateProgressListener?: PluginListenerHandle;
   
   private authSub?: Subscription;
   private ordersSub?: Subscription;
@@ -35,16 +46,21 @@ export class Tab3Page implements OnInit, OnDestroy {
     private alertController: AlertController,
     private toastController: ToastController,
     public themeService: ThemeService,
-    public cartService: CartService
+    public cartService: CartService,
+    private appUpdateService: AppUpdateService
   ) {}
 
   ngOnInit() {
+    this.appUpdateService.getCurrentVersion().then(version => this.appVersion = version);
+    this.appUpdateService.addDownloadProgressListener(percent => this.updateProgress = percent)
+      .then(listener => this.updateProgressListener = listener || undefined);
     this.cartSub = this.cartService.cartItems$.subscribe(items => {
       this.cartItems = items;
     });
 
     this.authSub = this.afAuth.authState.subscribe(user => {
       if (user) {
+        user.getIdTokenResult(true).then(token => this.isAdmin = token.claims['admin'] === true).catch(() => this.isAdmin = false);
         this.loginService.setUserData(user);
         const userData = JSON.parse(localStorage.getItem('user') || '{}');
         if (userData) {
@@ -61,6 +77,8 @@ export class Tab3Page implements OnInit, OnDestroy {
         ).valueChanges().subscribe((orders: any[]) => {
           this.ordersCount = orders ? orders.length : 0;
         });
+      } else {
+        this.isAdmin = false;
       }
     });
     this.themeSub = this.themeService.isDark$.subscribe(isDark => {
@@ -73,6 +91,7 @@ export class Tab3Page implements OnInit, OnDestroy {
     this.ordersSub?.unsubscribe();
     this.themeSub?.unsubscribe();
     this.cartSub?.unsubscribe();
+    this.updateProgressListener?.remove();
   }
 
   toggleTheme() {
@@ -85,16 +104,60 @@ export class Tab3Page implements OnInit, OnDestroy {
   }
 
   openCart() {
-    this.cartService.triggerOpenCart();
-    this.navCtrl.navigateRoot('/tabs/tab1');
+    this.navCtrl.navigateForward('/cart');
   }
 
   navigateToClientService() {
     this.navCtrl.navigateForward('/client-service');
   }
 
+  navigateToProfileEdit() {
+    this.navCtrl.navigateForward('/profile-edit');
+  }
+
   navigateToAdd() {
     this.navCtrl.navigateForward('/add');
+  }
+
+  navigateToDeliveryControl() {
+    this.navCtrl.navigateForward('/delivery-control');
+  }
+
+  async checkForUpdates() {
+    this.checkingForUpdate = true;
+    this.updateMessage = '';
+    this.updateError = '';
+    this.releaseCheck = undefined;
+    try {
+      this.releaseCheck = await this.appUpdateService.checkForUpdates();
+      this.appVersion = this.releaseCheck.currentVersion;
+      this.updateMessage = this.releaseCheck.updateAvailable
+        ? `La version ${this.releaseCheck.latestVersion} est disponible.`
+        : `Votre application est à jour (${this.appVersion}).`;
+      if (this.releaseCheck.updateAvailable && !this.releaseCheck.release.apkUrl) {
+        this.updateError = 'Le fichier APK n’est pas présent dans cette release.';
+      }
+    } catch (error: any) {
+      this.updateError = error?.message || 'Impossible de vérifier les mises à jour.';
+    } finally {
+      this.checkingForUpdate = false;
+    }
+  }
+
+  async installUpdate() {
+    if (!this.releaseCheck?.release) return;
+    this.installingUpdate = true;
+    this.updateProgress = 0;
+    this.updateError = '';
+    this.updateMessage = 'Téléchargement de la mise à jour…';
+    try {
+      await this.appUpdateService.downloadAndInstall(this.releaseCheck.release);
+      this.updateMessage = 'Téléchargement terminé. Confirmez l’installation dans la fenêtre Android.';
+    } catch (error: any) {
+      this.updateError = error?.message || 'Le téléchargement ou l’installation a échoué.';
+    } finally {
+      this.installingUpdate = false;
+    }
   }
 
   async showPrivacyPolicy() {

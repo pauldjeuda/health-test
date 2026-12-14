@@ -1,0 +1,42 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="no-border flow-toolbar">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab1" text="" icon="chevron-back-outline"></ion-back-button></ion-buttons>
+    <ion-title>Votre panier</ion-title>
+    <div slot="end" class="ht-brand-lockup compact-brand"><img src="assets/images/healthtest-app-icon.png" alt="HealthTest"></div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ht-page flow-content">
+  <div class="ht-container flow-container" *ngIf="cartItems.length; else emptyCart">
+    <div class="flow-heading">
+      <span class="ht-eyebrow">Étape 1 sur 2</span>
+      <h1 class="ht-title">Vérifiez votre sélection.</h1>
+      <p class="ht-subtitle">Vous pourrez ajuster la quantité et l’adresse avant de demander votre prélèvement.</p>
+    </div>
+
+    <section class="ht-panel basket-panel">
+      <div class="basket-row" *ngFor="let item of cartItems">
+        <div class="basket-art"><img src="assets/images/healthtest-kit.svg" alt=""></div>
+        <div class="basket-info"><span class="ht-eyebrow">{{ item.listTest ? 'Bilan complet' : 'Analyse médicale' }}</span><h2>{{ item.name }}</h2><span class="basket-unit-price">{{ item.price | number:'1.0-0' }} FCFA</span>
+          <div class="quantity-control"><button type="button" (click)="updateQuantity(item, item.quantity - 1)" [disabled]="item.quantity <= 1" aria-label="Diminuer la quantité"><ion-icon name="remove-outline"></ion-icon></button><strong>{{ item.quantity }}</strong><button type="button" (click)="updateQuantity(item, item.quantity + 1)" aria-label="Augmenter la quantité"><ion-icon name="add-outline"></ion-icon></button></div>
+        </div>
+        <div class="basket-end"><strong>{{ item.price * item.quantity | number:'1.0-0' }} <small>FCFA</small></strong><button class="remove-item" type="button" (click)="remove(item)" aria-label="Retirer du panier"><ion-icon name="trash-outline"></ion-icon></button></div>
+      </div>
+    </section>
+
+    <section class="ht-panel address-panel">
+      <div class="panel-heading"><div class="panel-icon"><ion-icon name="location-outline"></ion-icon></div><div><span class="ht-eyebrow">Prélèvement à domicile</span><h2>Où venir ?</h2></div></div>
+      <div class="address-confirmed" *ngIf="deliveryLocation?.address"><ion-icon name="checkmark-circle"></ion-icon><span>{{ deliveryLocation?.address }}</span></div>
+      <button class="ht-button secondary gps-action" type="button" (click)="detectLocation()" [disabled]="isLocating"><ion-spinner *ngIf="isLocating" name="crescent"></ion-spinner><ion-icon *ngIf="!isLocating" name="navigate-outline"></ion-icon>{{ isLocating ? 'Localisation…' : 'Utiliser ma position' }}</button>
+      <div class="address-manual"><label for="manual-address">Ou saisir l’adresse et le quartier</label><div class="address-input-row"><input id="manual-address" [(ngModel)]="manualAddress" placeholder="Ex. Bonanjo, Douala"><button type="button" (click)="saveAddress()">Enregistrer</button></div></div>
+    </section>
+
+    <section class="total-panel"><div><span>Sous-total</span><strong>{{ total | number:'1.0-0' }} FCFA</strong></div><div><span>Déplacement</span><strong>Confirmé avec l’équipe</strong></div><div class="total-line"><span>Total estimé</span><strong>{{ total | number:'1.0-0' }} <small>FCFA</small></strong></div></section>
+  </div>
+
+  <ng-template #emptyCart>
+    <div class="ht-container empty-flow"><div class="empty-bag"><ion-icon name="bag-handle-outline"></ion-icon></div><span class="ht-eyebrow">Votre sélection</span><h1 class="ht-title">Le panier est vide.</h1><p class="ht-subtitle">Parcourez les analyses et bilans disponibles pour commencer.</p><ion-button class="btn-primary-gradient" routerLink="/tabs/tab1">Découvrir le catalogue</ion-button></div>
+  </ng-template>
+</ion-content>
+
+<ion-footer class="flow-footer" *ngIf="cartItems.length"><div class="flow-footer-inner"><div><span class="ht-eyebrow">Total estimé</span><strong>{{ total | number:'1.0-0' }} <small>FCFA</small></strong></div><button class="ht-button" type="button" (click)="continueToBooking()" [disabled]="!deliveryLocation?.address">Choisir un créneau <ion-icon name="arrow-forward-outline"></ion-icon></button></div></ion-footer>

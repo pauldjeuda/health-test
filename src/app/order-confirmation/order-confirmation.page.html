@@ -1,0 +1,21 @@
+<ion-content [fullscreen]="true" class="ht-page confirmation-content">
+  <ng-container *ngIf="order$ | async as order; else loading">
+    <div class="confirmation-wrap">
+      <div class="confirmation-mark"><ion-icon name="checkmark-outline"></ion-icon></div>
+      <span class="ht-eyebrow">Demande envoyée</span>
+      <h1 class="ht-title">Votre demande est reçue.</h1>
+      <p class="ht-subtitle">Notre équipe confirme votre créneau de prélèvement par téléphone. Vous pouvez suivre l’avancement depuis vos commandes.</p>
+      <div class="confirmation-card ht-panel">
+        <div><span>Référence</span><strong>#{{ order.id | slice:0:8 }}</strong></div>
+        <div><span>Date souhaitée</span><strong>{{ formatDate(order.requestedDate) }}</strong></div>
+        <div><span>Créneau préféré</span><strong>{{ order.requestedTime || 'À confirmer' }}</strong></div>
+        <div><span>Adresse</span><strong>{{ order.deliveryLocation?.address }}</strong></div>
+        <div class="confirmation-total"><span>Montant estimé</span><strong>{{ order.totalCost | number:'1.0-0' }} FCFA</strong></div>
+      </div>
+      <ion-button expand="block" class="btn-primary-gradient confirmation-primary" routerLink="/tabs/tab2">Suivre ma demande <ion-icon name="arrow-forward-outline" slot="end"></ion-icon></ion-button>
+      <a class="ht-inline-link" routerLink="/tabs/tab1">Retour au catalogue</a>
+      <img class="confirmation-logo" src="assets/images/healthtest-app-icon.png" alt="HealthTest">
+    </div>
+  </ng-container>
+  <ng-template #loading><div class="confirmation-wrap"><ion-spinner name="crescent"></ion-spinner><p class="ht-subtitle">Chargement de la confirmation…</p></div></ng-template>
+</ion-content>

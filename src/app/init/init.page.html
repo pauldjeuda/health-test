@@ -3,7 +3,7 @@
     <!-- Top Bar with Skip -->
     <div class="top-nav">
       <div class="brand-tag">
-        <img src="assets/images/healthtest-emblem.png" alt="HealthTest" class="brand-emblem-mini">
+        <img src="assets/images/healthtest-app-icon.png" alt="HealthTest" class="brand-emblem-mini">
         <span class="brand-name">HEALTHTEST</span>
       </div>
       <button class="skip-btn" (click)="goToLogin()" *ngIf="currentStep < slides.length - 1">
@@ -15,7 +15,8 @@
     <div class="slide-container" *ngFor="let slide of slides; let i = index" [class.active]="i === currentStep">
       <div class="illustration-box" [ngClass]="slide.gradientClass">
         <div class="circle-glow"></div>
-        <ion-icon [name]="slide.icon" class="main-icon"></ion-icon>
+        <img src="assets/images/healthtest-app-icon.png" alt="HealthTest" class="onboarding-logo-art">
+        <div class="onboarding-icon-orbit"><ion-icon [name]="slide.icon"></ion-icon></div>
       </div>
 
       <div class="text-content">

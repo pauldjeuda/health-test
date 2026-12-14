@@ -1,0 +1,17 @@
+<ion-header class="ion-no-border"><ion-toolbar class="no-border flow-toolbar"><ion-buttons slot="start"><ion-back-button defaultHref="/cart" text="" icon="chevron-back-outline"></ion-back-button></ion-buttons><ion-title>Créneau souhaité</ion-title><div slot="end" class="ht-brand-lockup compact-brand"><img src="assets/images/healthtest-app-icon.png" alt="HealthTest"></div></ion-toolbar></ion-header>
+<ion-content [fullscreen]="true" class="ht-page flow-content">
+  <div class="ht-container flow-container">
+    <div class="flow-heading"><span class="ht-eyebrow">Étape 2 sur 2</span><h1 class="ht-title">Quand pouvons-nous venir ?</h1><p class="ht-subtitle">Indiquez le jour et l’horaire qui vous conviennent le mieux.</p></div>
+    <section class="ht-panel booking-panel">
+      <div class="panel-heading"><div class="panel-icon"><ion-icon name="calendar-outline"></ion-icon></div><div><span class="ht-eyebrow">Votre disponibilité</span><h2>Choisir un jour</h2></div></div>
+      <div class="day-picker"><button type="button" *ngFor="let day of days" [class.selected]="selectedDate === day.value" (click)="selectedDate = day.value"><span>{{ day.label }}</span><strong>{{ day.short }}</strong></button></div>
+      <h3 class="slot-heading">Horaire préféré</h3>
+      <div class="time-picker"><button type="button" *ngFor="let slot of timeSlots" [class.selected]="selectedTime === slot" (click)="selectedTime = slot"><ion-icon name="time-outline"></ion-icon>{{ slot }}</button></div>
+      <div class="booking-note"><ion-icon name="information-circle-outline"></ion-icon><p>Ce créneau est une préférence. L’équipe vous contactera pour le confirmer.</p></div>
+    </section>
+
+    <section class="ht-panel visit-summary"><span class="ht-eyebrow">Adresse de prélèvement</span><div><ion-icon name="location-outline"></ion-icon><p>{{ cartService.getDeliveryLocation()?.address }}</p></div><button type="button" routerLink="/cart">Modifier l’adresse</button></section>
+    <section class="booking-total"><span>{{ cartItems.length }} prestation{{ cartItems.length > 1 ? 's' : '' }}</span><strong>{{ total | number:'1.0-0' }} <small>FCFA</small></strong><p>Aucun paiement n’est demandé à cette étape.</p></section>
+  </div>
+</ion-content>
+<ion-footer class="flow-footer"><div class="flow-footer-inner"><div><span class="ht-eyebrow">Montant estimé</span><strong>{{ total | number:'1.0-0' }} <small>FCFA</small></strong></div><button class="ht-button" type="button" (click)="submitRequest()" [disabled]="!selectedTime || isSubmitting"><ion-spinner *ngIf="isSubmitting" name="crescent"></ion-spinner><span>{{ isSubmitting ? 'Envoi…' : 'Envoyer ma demande' }}</span><ion-icon *ngIf="!isSubmitting" name="arrow-forward-outline"></ion-icon></button></div></ion-footer>

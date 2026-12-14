@@ -17,21 +17,25 @@ export class AppComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    // Simple auth state routing — no redirect handling needed anymore
     this.auth.authState.pipe(take(1)).subscribe(user => {
       const hasLocalSession = !!localStorage.getItem('user');
+      const hasSeenOnboarding = localStorage.getItem('healthtest-onboarding-seen') === 'true';
       const currentPath = window.location.pathname;
+      const isFirstOpen = !hasSeenOnboarding;
+
+      if (isFirstOpen && (currentPath === '/' || currentPath === '/login' || currentPath.startsWith('/tabs'))) {
+        this.router.navigateByUrl('/init');
+        return;
+      }
 
       if (user || hasLocalSession) {
-        // Authenticated: if on login/init/root, navigate to tabs
         if (currentPath === '/' || currentPath === '/login' || currentPath === '/init') {
           this.router.navigateByUrl('/tabs/tab1');
         }
-      } else {
-        // Not authenticated: if trying to access protected area, go to login
-        if (currentPath.startsWith('/tabs') || currentPath === '/') {
-          this.router.navigateByUrl('/login');
-        }
+      } else if (currentPath.startsWith('/tabs')) {
+        this.router.navigateByUrl('/login');
+      } else if (currentPath === '/' || (currentPath === '/init' && hasSeenOnboarding)) {
+        this.router.navigateByUrl('/login');
       }
     });
   }

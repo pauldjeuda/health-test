@@ -1,217 +1,100 @@
 .custom-floating-tab-bar {
-  position: absolute;
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  left: 16px;
-  right: 16px;
+  position: fixed;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 18px;
+  right: 18px;
+  z-index: 1000;
   width: auto;
   max-width: 440px;
+  height: 66px;
   margin: 0 auto;
-  height: 64px;
-  border-radius: 36px;
-  padding: 6px 8px;
+  padding: 6px;
   overflow: visible;
   display: flex;
-  justify-content: space-around;
   align-items: center;
-  z-index: 1000;
-
-  /* Glassmorphism Floating Pill Dock */
-  --background: rgba(255, 255, 255, 0.82);
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  justify-content: space-around;
+  border: 1px solid var(--app-tab-border);
+  border-radius: 28px;
+  background: var(--app-tab-bg);
+  box-shadow: var(--app-tab-shadow);
+  --background: var(--app-tab-bg);
   --border: none;
-  box-shadow: 
-    0 16px 36px -6px rgba(15, 23, 42, 0.12),
-    0 4px 12px -2px rgba(15, 23, 42, 0.04),
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.95);
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* Dark Mode Floating Pill Dock */
-body.dark-theme .custom-floating-tab-bar,
-html.dark-theme .custom-floating-tab-bar {
-  --background: rgba(17, 26, 46, 0.82);
-  background: rgba(17, 26, 46, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 
-    0 20px 48px -6px rgba(0, 0, 0, 0.65),
-    0 6px 18px -2px rgba(0, 0, 0, 0.4),
-    inset 0 1px 1px rgba(255, 255, 255, 0.12);
-}
-
-/* Liquid Glass Active Track & Sliding Pill */
 .liquid-glass-track {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
-  left: 8px;
-  right: 8px;
+  inset: 6px;
   z-index: 1;
   pointer-events: none;
 }
 
 .liquid-glass-pill {
+  position: relative;
   width: calc(100% / 3);
   height: 100%;
-  border-radius: 28px;
-  position: relative;
-  transition: transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1);
-  transform: translateX(0);
-
-  /* Light Theme Liquid Glass Effect */
-  background: linear-gradient(135deg, rgba(13, 148, 136, 0.14) 0%, rgba(20, 184, 166, 0.08) 100%);
-  border: 1px solid rgba(13, 148, 136, 0.28);
-  box-shadow: 
-    0 4px 16px rgba(13, 148, 136, 0.2),
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.85),
-    inset 0 -1px 2px rgba(13, 148, 136, 0.12);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-
-  &.pos-0 {
-    transform: translateX(0%);
-  }
-
-  &.pos-1 {
-    transform: translateX(100%);
-  }
-
-  &.pos-2 {
-    transform: translateX(200%);
-  }
-
-  .liquid-shine {
-    position: absolute;
-    top: 2px;
-    left: 10px;
-    right: 10px;
-    height: 42%;
-    border-radius: 20px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 100%);
-    pointer-events: none;
-  }
-
-  .liquid-droplet-glow {
-    position: absolute;
-    bottom: 3px;
-    left: 25%;
-    right: 25%;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--ion-color-primary);
-    filter: blur(6px);
-    opacity: 0.45;
-  }
+  border: 1px solid rgba(118, 139, 106, 0.18);
+  border-radius: 22px;
+  background: var(--app-tab-active-pill);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Dark Theme Liquid Glass Pill */
-body.dark-theme .liquid-glass-pill,
-html.dark-theme .liquid-glass-pill {
-  background: linear-gradient(135deg, rgba(20, 184, 166, 0.24) 0%, rgba(13, 148, 136, 0.12) 100%);
-  border: 1px solid rgba(45, 212, 191, 0.38);
-  box-shadow: 
-    0 4px 20px rgba(20, 184, 166, 0.35),
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.25),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+.liquid-glass-pill.pos-0 { transform: translateX(0); }
+.liquid-glass-pill.pos-1 { transform: translateX(100%); }
+.liquid-glass-pill.pos-2 { transform: translateX(200%); }
+.liquid-shine,
+.liquid-droplet-glow { display: none; }
 
-  .liquid-shine {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%);
-  }
-
-  .liquid-droplet-glow {
-    opacity: 0.65;
-  }
-}
-
-/* Tab Buttons */
 ion-tab-button {
   position: relative;
   z-index: 2;
-  --background: transparent;
-  background: transparent;
-  --color: var(--app-text-muted);
-  --color-selected: var(--ion-color-primary);
-  --ripple-color: transparent;
   min-height: auto;
   overflow: visible;
   contain: none;
-  cursor: pointer;
+  --background: transparent;
+  --color: var(--app-text-muted);
+  --color-selected: var(--app-tab-active-color);
+  --ripple-color: transparent;
 
   .tab-item-inner {
     display: flex;
+    min-width: 82px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 4px 0;
-    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-    .tab-icon-wrapper {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 24px;
-
-      ion-icon {
-        font-size: 22px;
-        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
-      }
-
-      .icon-outline {
-        display: block;
-        color: var(--app-text-muted);
-      }
-
-      .icon-filled {
-        display: none;
-        color: var(--ion-color-primary);
-      }
-    }
-
-    .tab-label {
-      font-family: var(--ion-font-family);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      color: var(--app-text-muted);
-      margin-top: 3px;
-      transition: color 0.2s ease, font-weight 0.2s ease, transform 0.2s ease;
-    }
-
-    /* Active Tab Typography and Icon */
-    &.is-active {
-      transform: translateY(-1px);
-
-      .icon-outline {
-        display: none;
-      }
-
-      .icon-filled {
-        display: block;
-        color: var(--ion-color-primary);
-        transform: scale(1.1);
-      }
-
-      .tab-label {
-        color: var(--ion-color-primary);
-        font-weight: 800;
-      }
-    }
+    padding: 5px 0;
+    transition: transform 180ms ease;
   }
 
-  body.dark-theme &.tab-selected .tab-item-inner.is-active,
-  body.dark-theme &[aria-selected="true"] .tab-item-inner.is-active,
-  body.dark-theme .tab-item-inner.is-active {
-    .icon-filled {
-      color: #2dd4bf;
+  .tab-icon-wrapper {
+    display: flex;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+
+    ion-icon {
+      font-size: 21px;
+      transition: transform 220ms ease, color 180ms ease;
     }
-    .tab-label {
-      color: #2dd4bf;
-    }
+
+    .icon-outline { display: block; color: var(--app-text-muted); }
+    .icon-filled { display: none; color: var(--app-tab-active-color); }
   }
 
-  &:active .tab-item-inner {
-    transform: scale(0.92);
+  .tab-label {
+    margin-top: 3px;
+    color: var(--app-text-muted);
+    font-family: var(--ion-font-family);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition: color 180ms ease;
   }
+
+  .tab-item-inner.is-active {
+    .icon-outline { display: none; }
+    .icon-filled { display: block; transform: scale(1.05); }
+    .tab-label { color: var(--app-tab-active-color); font-weight: 800; }
+  }
+
+  &:active .tab-item-inner { transform: scale(0.96); }
 }

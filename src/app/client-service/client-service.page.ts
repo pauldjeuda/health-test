@@ -2,6 +2,8 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ToastController, AlertController } from '@ionic/angular';
 import { ThemeService } from '../theme.service';
 import { Subscription } from 'rxjs';
+import { AngularFireAuth } from '@angular/fire/compat/auth';
+import { AngularFirestore } from '@angular/fire/compat/firestore';
 
 @Component({
   selector: 'app-client-service',
@@ -16,6 +18,8 @@ export class ClientServicePage implements OnInit, OnDestroy {
   constructor(
     private toastController: ToastController,
     private alertController: AlertController,
+    private auth: AngularFireAuth,
+    private firestore: AngularFirestore,
     public themeService: ThemeService
   ) { }
 
@@ -65,16 +69,36 @@ export class ClientServicePage implements OnInit, OnDestroy {
         {
           text: 'Envoyer',
           handler: (data) => {
-            if (data.subject && data.message) {
-              this.presentToast('Votre message a été transmis à l\'équipe médicale. Réponse sous 2h.', 'success');
-            } else {
+            if (!data.subject?.trim() || !data.message?.trim()) {
               this.presentToast('Veuillez renseigner tous les champs.', 'error');
+              return false;
             }
+            this.submitTicket(data);
+            return true;
           }
         }
       ]
     });
     await alert.present();
+  }
+
+  private async submitTicket(data: { subject: string; message: string }) {
+    const user = await this.auth.currentUser;
+    if (!user) { this.presentToast('Reconnectez-vous pour envoyer votre demande.', 'error'); return; }
+    try {
+      await this.firestore.collection('supportTickets').add({
+        uid: user.uid,
+        email: user.email || '',
+        subject: data.subject.trim(),
+        message: data.message.trim(),
+        status: 'open',
+        createdAt: new Date().toISOString()
+      });
+      this.presentToast('Votre demande a été enregistrée. Notre équipe vous répondra par email.', 'success');
+    } catch (error) {
+      console.error('Support ticket could not be saved:', error);
+      this.presentToast('La demande n’a pas pu être envoyée. Réessayez ou contactez-nous par téléphone.', 'error');
+    }
   }
 
   private async presentToast(message: string, type: 'success' | 'error' | 'info' = 'info') {

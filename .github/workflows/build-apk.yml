@@ -42,17 +42,26 @@ jobs:
       - name: ⚡ Sync Capacitor with Android project
         run: npx cap sync android
 
-      - name: 🛠️ Build Android Debug APK
+      - name: 🛠️ Build Android APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: 📂 Prepare APK for Release
-        run: |
-          mkdir -p build-output
-          cp android/app/build/outputs/apk/debug/app-debug.apk build-output/HealthTest-v1.0.${{ github.run_number }}.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk build-output/HealthTest-latest.apk
+          mkdir -p ../build-output
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/healthtest-release.jks
+            export ANDROID_KEYSTORE_PATH="$PWD/app/healthtest-release.jks"
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../build-output/HealthTest-v1.0.${{ github.run_number }}.apk
+            cp app/build/outputs/apk/release/app-release.apk ../build-output/HealthTest-latest.apk
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../build-output/HealthTest-debug-v1.0.${{ github.run_number }}.apk
+          fi
 
       - name: 🚀 Create GitHub Release & Upload APK
         uses: softprops/action-gh-release@v2
@@ -67,11 +76,10 @@ jobs:
             - **Run Number:** `#${{ github.run_number }}`
             
             ### 📥 Telechargement
-            Vous pouvez télécharger l'APK ci-dessous (`HealthTest-v1.0.${{ github.run_number }}.apk`).
+            Téléchargez l’APK joint à cette release.
           draft: false
           prerelease: false
           files: |
-            build-output/HealthTest-v1.0.${{ github.run_number }}.apk
-            build-output/HealthTest-latest.apk
+            build-output/HealthTest-*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

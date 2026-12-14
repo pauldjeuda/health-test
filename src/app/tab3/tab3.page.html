@@ -3,7 +3,7 @@
     <div class="header-inner">
       <div class="header-brand-wrap">
         <div class="header-logo-badge">
-          <img src="assets/images/healthtest-emblem.png" alt="HealthTest" class="header-logo-img">
+          <img src="assets/images/healthtest-app-icon.png" alt="HealthTest" class="header-logo-img">
         </div>
         <div class="user-greeting">
           <span class="greeting-sub">COMPTE PATIENT</span>
@@ -71,6 +71,13 @@
     <div class="settings-group">
       <span class="group-title">Assistance & Espace Santé</span>
       <div class="menu-card glass-card">
+        <button class="menu-item" (click)="navigateToProfileEdit()">
+          <div class="item-left">
+            <div class="item-icon-box teal"><ion-icon name="person-outline"></ion-icon></div>
+            <div class="item-text"><h4>Mes informations</h4><p>Modifier mon nom de profil</p></div>
+          </div>
+          <ion-icon name="chevron-forward-outline" class="item-arrow"></ion-icon>
+        </button>
         <button class="menu-item" (click)="navigateToClientService()">
           <div class="item-left">
             <div class="item-icon-box teal"><ion-icon name="chatbubbles-outline"></ion-icon></div>
@@ -93,6 +100,33 @@
           <ion-icon name="chevron-forward-outline" class="item-arrow"></ion-icon>
         </button>
 
+        <div class="menu-item update-menu-item">
+          <div class="update-menu-content">
+            <div class="item-left">
+              <div class="item-icon-box blue"><ion-icon name="cloud-download-outline"></ion-icon></div>
+              <div class="item-text">
+                <h4>Mise à jour de l’application</h4>
+                <p>Version installée : {{ appVersion }}</p>
+              </div>
+            </div>
+            <button class="update-button" type="button" (click)="checkForUpdates()" [disabled]="checkingForUpdate || installingUpdate">
+              <ion-spinner *ngIf="checkingForUpdate" name="crescent"></ion-spinner>
+              <span *ngIf="!checkingForUpdate">Vérifier</span>
+            </button>
+          </div>
+          <p class="update-feedback" *ngIf="updateMessage">{{ updateMessage }}</p>
+          <div class="update-progress" *ngIf="installingUpdate">
+            <ion-progress-bar [value]="updateProgress / 100"></ion-progress-bar>
+            <span>Téléchargement : {{ updateProgress }}%</span>
+          </div>
+          <p class="update-error" *ngIf="updateError">{{ updateError }}</p>
+          <button class="install-update-button" *ngIf="releaseCheck?.updateAvailable && releaseCheck?.release?.apkUrl" type="button" (click)="installUpdate()" [disabled]="installingUpdate">
+            <ion-icon name="download-outline"></ion-icon>
+            Télécharger et installer {{ releaseCheck?.latestVersion }}
+          </button>
+          <a class="release-link" *ngIf="releaseCheck?.updateAvailable" [href]="releaseCheck?.release?.releaseUrl" target="_blank" rel="noopener">Voir les notes de version</a>
+        </div>
+
         <div class="menu-item theme-toggle-item" (click)="toggleDarkTheme()">
           <div class="item-left">
             <div class="item-icon-box amber"><ion-icon [name]="isDarkTheme ? 'moon' : 'sunny'"></ion-icon></div>
@@ -111,9 +145,19 @@
     </div>
 
     <!-- Admin Tools Section -->
-    <div class="settings-group">
+    <div class="settings-group" *ngIf="isAdmin">
       <span class="group-title">Administration Médicale</span>
       <div class="menu-card glass-card">
+        <button class="menu-item" (click)="navigateToDeliveryControl()">
+          <div class="item-left">
+            <div class="item-icon-box teal"><ion-icon name="navigate-outline"></ion-icon></div>
+            <div class="item-text">
+              <h4>Suivi des prélèvements</h4>
+              <p>Mettre à jour les étapes de livraison</p>
+            </div>
+          </div>
+          <ion-icon name="chevron-forward-outline" class="item-arrow"></ion-icon>
+        </button>
         <button class="menu-item" (click)="navigateToAdd()">
           <div class="item-left">
             <div class="item-icon-box purple"><ion-icon name="add-circle-outline"></ion-icon></div>
@@ -130,9 +174,9 @@
     <!-- Logout Button & Brand Card -->
     <div class="logout-section">
       <div class="brand-about-card glass-card">
-        <img src="assets/images/healthtest-logo.png" alt="HealthTest" class="brand-full-logo">
+        <img src="assets/images/healthtest-lockup.png" alt="HealthTest" class="brand-full-logo">
         <p class="brand-tagline">Analyses & Bilans Médicaux à Domicile</p>
-        <span class="brand-version">HealthTest App v1.0.0 • Certifié Conforme</span>
+        <span class="brand-version">HealthTest App v{{ appVersion }}</span>
       </div>
 
       <button class="logout-btn" (click)="confirmLogout()">

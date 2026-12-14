@@ -24,7 +24,7 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 4px 14px rgba(13, 148, 136, 0.3);
+    box-shadow: 0 4px 14px rgba(113, 137, 106, 0.3);
 
     .avatar-img {
       width: 100%;
@@ -74,7 +74,7 @@
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: rgba(13, 148, 136, 0.1);
+      background: rgba(113, 137, 106, 0.1);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -170,12 +170,12 @@
           }
 
           &.teal {
-            background: rgba(13, 148, 136, 0.1);
+            background: rgba(113, 137, 106, 0.1);
             color: var(--ion-color-primary);
           }
 
           &.blue {
-            background: rgba(2, 132, 199, 0.1);
+            background: rgba(135, 151, 125, 0.1);
             color: var(--ion-color-secondary);
           }
 
@@ -186,7 +186,7 @@
 
           &.purple {
             background: rgba(139, 92, 246, 0.1);
-            color: #8b5cf6;
+            color: #829477;
           }
         }
 
@@ -209,6 +209,11 @@
       .item-arrow {
         font-size: 16px;
         color: var(--app-text-light);
+      }
+
+      &.update-menu-item {
+        display: block;
+        cursor: default;
       }
 
       &.theme-toggle-item {
@@ -251,7 +256,7 @@
             background: #0f172a;
 
             ion-icon {
-              color: #38bdf8;
+              color: #a6b599;
             }
           }
         }
@@ -259,6 +264,46 @@
     }
   }
 }
+
+.update-menu-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  .item-left { display: flex; align-items: center; gap: 12px; }
+}
+
+.update-button,
+.install-update-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: var(--ion-color-primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.update-button:disabled,
+.install-update-button:disabled { opacity: .55; }
+
+.update-feedback,
+.update-error,
+.update-progress,
+.release-link {
+  display: block;
+  margin: 8px 0 0 48px;
+  font-size: 12px;
+}
+
+.update-feedback,
+.update-progress { color: var(--app-text-muted); }
+.update-error { color: var(--ion-color-danger); }
+.update-progress span { display: block; margin-top: 5px; }
+.install-update-button { margin: 10px 0 0 48px; display: inline-flex; align-items: center; gap: 6px; }
+.release-link { color: var(--ion-color-primary); text-decoration: none; }
 
 /* Logout */
 .logout-section {
@@ -279,12 +324,15 @@
     margin-bottom: 4px;
 
     .brand-full-logo {
-      width: 130px;
+      display: block;
+      width: 100%;
+      max-width: 340px;
       height: auto;
-      max-height: 52px;
-      object-fit: contain;
+      max-height: none;
+      border-radius: 18px;
+      object-fit: cover;
       margin-bottom: 8px;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.1));
+      box-shadow: 0 8px 18px rgba(32, 61, 46, 0.12);
     }
 
     .brand-tagline {

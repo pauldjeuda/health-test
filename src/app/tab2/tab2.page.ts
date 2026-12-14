@@ -77,17 +77,22 @@ export class Tab2Page implements OnInit, OnDestroy {
   }
 
   openCart() {
-    this.cartService.triggerOpenCart();
-    this.navCtrl.navigateRoot('/tabs/tab1');
+    this.navCtrl.navigateForward('/cart');
   }
 
   filterTests(status: string) {
     this.selectedSegment = status;
     if (status === 'all') {
       this.filteredTests = this.tests;
+    } else if (status === 'active') {
+      this.filteredTests = this.tests.filter(test => !['result', 'cancelled'].includes(test.status));
     } else {
       this.filteredTests = this.tests.filter(test => test.status === status);
     }
+  }
+
+  openOrder(test: any) {
+    if (test?.id) this.navCtrl.navigateForward(`/order/${test.id}`);
   }
 
   getStatusBadgeClass(status: string): string {
@@ -95,6 +100,7 @@ export class Tab2Page implements OnInit, OnDestroy {
       case 'result': return 'badge-green';
       case 'paid': return 'badge-blue';
       case 'pending': return 'badge-amber';
+      case 'cancelled': return 'badge-rose';
       default: return 'badge-teal';
     }
   }
@@ -102,9 +108,14 @@ export class Tab2Page implements OnInit, OnDestroy {
   getStatusTitle(status: string): string {
     switch (status) {
       case 'pending': return 'Prélèvement en attente';
+      case 'confirmed': return 'Créneau confirmé';
+      case 'nurse_assigned': return 'Infirmier affecté';
+      case 'on_the_way': return 'Infirmier en route';
+      case 'collected': return 'Prélèvement effectué';
       case 'paid': return 'Infirmier assigné';
       case 'processing': return 'Analyses au laboratoire';
       case 'result': return 'Résultats certifiés disponibles';
+      case 'cancelled': return 'Demande annulée';
       default: return 'Commande enregistrée';
     }
   }
@@ -112,7 +123,11 @@ export class Tab2Page implements OnInit, OnDestroy {
   getStatusStep(status: string): number {
     switch (status) {
       case 'pending': return 1;
-      case 'paid': return 2;
+      case 'confirmed': return 2;
+      case 'paid':
+      case 'nurse_assigned':
+      case 'on_the_way':
+      case 'collected':
       case 'processing': return 3;
       case 'result': return 4;
       default: return 1;
@@ -120,21 +135,7 @@ export class Tab2Page implements OnInit, OnDestroy {
   }
 
   async viewResultDetails(test: any) {
-    const alert = await this.alertController.create({
-      header: 'Compte-rendu médical certifié',
-      subHeader: `Commande du ${new Date(test.date).toLocaleDateString('fr-FR')}`,
-      message: 'Vos analyses ont été validées par le biologiste médical responsable. Le document complet est prêt à être consulté.',
-      buttons: [
-        { text: 'Fermer', role: 'cancel' },
-        { 
-          text: 'Télécharger (PDF)', 
-          handler: () => {
-            this.presentToast('Téléchargement du rapport d\'analyses lancé...', 'success');
-          }
-        }
-      ]
-    });
-    await alert.present();
+    this.openOrder(test);
   }
 
   async deleteTest(test: any, event?: Event) {

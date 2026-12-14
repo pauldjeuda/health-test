@@ -22,7 +22,7 @@
     width: 56px;
     height: 56px;
     border-radius: 18px;
-    background: rgba(13, 148, 136, 0.1);
+    background: rgba(113, 137, 106, 0.1);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -91,13 +91,13 @@
       }
 
       &.phone {
-        background: rgba(2, 132, 199, 0.12);
+        background: rgba(135, 151, 125, 0.12);
         color: var(--ion-color-secondary);
       }
 
       &.message {
         background: rgba(139, 92, 246, 0.12);
-        color: #8b5cf6;
+        color: #829477;
       }
     }
 
@@ -160,7 +160,7 @@
         font-size: 13px;
         line-height: 1.6;
         color: var(--app-text-muted);
-        background: rgba(13, 148, 136, 0.03);
+        background: rgba(113, 137, 106, 0.03);
       }
     }
   }

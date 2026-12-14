@@ -3,7 +3,7 @@
     <div class="header-inner">
       <div class="header-brand-wrap">
         <div class="header-logo-badge">
-          <img src="assets/images/healthtest-emblem.png" alt="HealthTest" class="header-logo-img">
+          <img src="assets/images/healthtest-app-icon.png" alt="HealthTest" class="header-logo-img">
         </div>
         <div class="user-greeting">
           <span class="greeting-sub">HISTORIQUE MÉDICAL</span>
@@ -34,10 +34,7 @@
         <ion-segment-button value="all">
           <ion-label>Toutes</ion-label>
         </ion-segment-button>
-        <ion-segment-button value="pending">
-          <ion-label>En attente</ion-label>
-        </ion-segment-button>
-        <ion-segment-button value="paid">
+        <ion-segment-button value="active">
           <ion-label>En cours</ion-label>
         </ion-segment-button>
         <ion-segment-button value="result">
@@ -57,7 +54,7 @@
 
     <!-- Orders List -->
     <div class="orders-list" *ngIf="!isLoading && filteredTests.length; else emptyOrdersState">
-      <div class="order-card-wrapper glass-card" *ngFor="let test of filteredTests">
+      <div class="order-card-wrapper glass-card" *ngFor="let test of filteredTests" (click)="openOrder(test)">
         <!-- Header row -->
         <div class="order-card-header">
           <div>
@@ -66,16 +63,16 @@
           </div>
           <div class="header-right-actions">
             <span class="badge-pill" [ngClass]="getStatusBadgeClass(test.status)">
-              {{ test.status === 'result' ? 'Prêt' : (test.status === 'paid' ? 'En cours' : 'Planifié') }}
+              {{ test.status === 'result' ? 'Résultats' : (test.status === 'cancelled' ? 'Annulée' : (test.status === 'pending' ? 'Reçue' : 'En cours')) }}
             </span>
-            <button class="delete-btn" (click)="deleteTest(test, $event)" aria-label="Supprimer">
+            <button class="delete-btn" *ngIf="test.status === 'pending'" (click)="deleteTest(test, $event)" aria-label="Annuler la demande">
               <ion-icon name="trash-outline"></ion-icon>
             </button>
           </div>
         </div>
 
         <!-- 4-Step Progress Stepper -->
-        <div class="order-stepper">
+        <div class="order-stepper" *ngIf="test.status !== 'cancelled'">
           <div class="step-item" [class.completed]="getStatusStep(test.status) >= 1">
             <div class="step-circle"><ion-icon name="receipt-outline"></ion-icon></div>
             <span class="step-label">Reçue</span>
@@ -124,12 +121,9 @@
             <strong>{{ test.totalCost }} FCFA</strong>
           </div>
 
-          <button 
-            *ngIf="test.status === 'result'" 
-            class="action-results-btn" 
-            (click)="viewResultDetails(test)">
-            <ion-icon name="document-text-outline"></ion-icon>
-            <span>Consulter le rapport</span>
+          <button class="action-results-btn" (click)="openOrder(test)">
+            <ion-icon [name]="test.status === 'result' ? 'document-text-outline' : 'navigate-outline'"></ion-icon>
+            <span>{{ test.status === 'result' ? 'Voir les résultats' : 'Suivre la demande' }}</span>
           </button>
         </div>
       </div>

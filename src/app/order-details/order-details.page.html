@@ -1,0 +1,39 @@
+<ion-header class="ion-no-border"><ion-toolbar class="no-border flow-toolbar"><ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab2" text="" icon="chevron-back-outline"></ion-back-button></ion-buttons><ion-title>Suivi de la demande</ion-title></ion-toolbar></ion-header>
+<ion-content [fullscreen]="true" class="ht-page flow-content">
+  <ng-container *ngIf="order$ | async as order; else loadingOrder">
+    <div class="ht-container tracking-container">
+      <section class="tracking-hero">
+        <span class="ht-eyebrow">Référence #{{ order.id | slice:0:8 }}</span>
+        <div class="tracking-title-row"><div><h1>{{ statusLabel(order.status) }}</h1><p>Suivi de votre prélèvement à domicile</p></div><div class="tracking-icon"><ion-icon [name]="order.status === 'result' ? 'checkmark-done-outline' : 'flask-outline'"></ion-icon></div></div>
+        <div class="tracking-appointment"><ion-icon name="calendar-outline"></ion-icon><div><span>Créneau souhaité</span><strong>{{ formatDate(order.requestedDate) }} · {{ order.requestedTime || 'À confirmer' }}</strong></div></div>
+      </section>
+
+      <section class="ht-panel timeline-panel" *ngIf="order.status !== 'cancelled'">
+        <span class="ht-eyebrow">Progression</span>
+        <div class="tracking-timeline">
+          <div class="tracking-stage" *ngFor="let stage of stages; let i = index" [class.complete]="statusIndex(order.status) >= i" [class.current]="statusIndex(order.status) === i">
+            <div class="stage-mark"><ion-icon [name]="stage.icon"></ion-icon></div><div class="stage-copy"><strong>{{ stage.label }}</strong><span *ngIf="statusIndex(order.status) === i">Étape en cours</span></div><ion-icon class="stage-check" name="checkmark-circle"></ion-icon>
+          </div>
+        </div>
+        <p class="tracking-help">Le statut est mis à jour par l’équipe HealthTest au fur et à mesure de la prise en charge.</p>
+      </section>
+
+      <section class="cancelled-card" *ngIf="order.status === 'cancelled'"><ion-icon name="close-circle-outline"></ion-icon><div><strong>Cette demande a été annulée.</strong><span>Contactez l’assistance si vous avez besoin d’aide.</span></div></section>
+
+      <section class="ht-panel order-info-panel">
+        <div class="info-panel-heading"><span class="ht-eyebrow">Votre demande</span><strong>{{ order.totalCost | number:'1.0-0' }} FCFA</strong></div>
+        <div class="tracked-item" *ngFor="let item of order.items"><ion-icon name="flask-outline"></ion-icon><span>{{ item.name }}</span><small>×{{ item.quantity }}</small></div>
+        <div class="tracked-address"><ion-icon name="location-outline"></ion-icon><span>{{ order.deliveryLocation?.address || 'Adresse à confirmer' }}</span></div>
+      </section>
+
+      <section class="ht-panel result-panel" *ngIf="order.status === 'result'">
+        <div class="panel-heading"><div class="panel-icon"><ion-icon name="document-text-outline"></ion-icon></div><div><span class="ht-eyebrow">Compte-rendu</span><h2>Vos résultats</h2></div></div>
+        <p *ngIf="!getReportUrl(order)">Le laboratoire a indiqué que les résultats sont prêts. Le compte-rendu sera affiché ici dès qu’il aura été ajouté à votre dossier.</p>
+        <a *ngIf="getReportUrl(order) as reportUrl" class="ht-button report-link" [href]="reportUrl" target="_blank" rel="noopener"><ion-icon name="download-outline"></ion-icon> Ouvrir le compte-rendu</a>
+      </section>
+
+      <section class="ht-panel history-panel" *ngIf="order.statusHistory?.length"><span class="ht-eyebrow">Historique</span><div class="history-row" *ngFor="let update of order.statusHistory"><span class="history-dot"></span><div><strong>{{ statusLabel(update.status) }}</strong><time>{{ formatHistoryDate(update.changedAt) }}</time></div></div></section>
+    </div>
+  </ng-container>
+  <ng-template #loadingOrder><div class="ht-container"><ion-skeleton-text animated style="width:100%;height:240px;border-radius:28px"></ion-skeleton-text><ion-skeleton-text animated style="width:100%;height:340px;border-radius:28px;margin-top:14px"></ion-skeleton-text></div></ng-template>
+</ion-content>
