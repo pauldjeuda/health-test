@@ -60,9 +60,16 @@ export class InscriptionPage implements OnInit, OnDestroy {
     this.isLoading = true;
     try {
       const fullName = `${this.firstName.trim()} ${this.lastName.trim()}`;
-      await this.loginService.PwdEmailAuthRegister(this.email.trim(), this.password, fullName);
+      const registration = await this.loginService.PwdEmailAuthRegister(this.email.trim(), this.password, fullName);
       this.isLoading = false;
-      this.presentToast('Compte créé avec succès ! Un email de confirmation vous a été envoyé.', 'success');
+      const followUp = [
+        !registration.profileSaved ? 'La synchronisation du profil sera réessayée depuis votre espace.' : '',
+        !registration.verificationEmailSent ? 'L’email de vérification n’a pas pu être envoyé. Vous pourrez le renvoyer depuis votre profil.' : ''
+      ].filter(Boolean).join(' ');
+      this.presentToast(
+        followUp || 'Compte créé avec succès ! Un email de confirmation vous a été envoyé.',
+        followUp ? 'info' : 'success'
+      );
       this.router.navigateByUrl('/tabs');
     } catch (error: any) {
       this.isLoading = false;

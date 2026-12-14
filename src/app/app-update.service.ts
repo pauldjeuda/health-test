@@ -55,7 +55,8 @@ export class AppUpdateService {
     if (!version) throw new Error('La release ne contient pas de numéro de version valide.');
 
     const assets = Array.isArray(latest.assets) ? latest.assets : [];
-    const apk = assets.find((asset: any) => /^healthtest-latest\.apk$/i.test(asset.name));
+    const apk = assets.find((asset: any) => /^healthtest-latest\.apk$/i.test(asset.name))
+      || assets.find((asset: any) => String(asset.name || '').toLowerCase() === `healthtest-v${version.toLowerCase()}.apk`);
     const release: AppRelease = {
       version,
       notes: String(latest.body || '').trim(),

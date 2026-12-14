@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { AngularFirestore } from '@angular/fire/compat/firestore';
 import { AngularFireAuth } from '@angular/fire/compat/auth';
-import { Subscription } from 'rxjs';
+import { Subscription, timeout } from 'rxjs';
 import { AlertController, ToastController, NavController } from '@ionic/angular';
 import { ThemeService } from '../theme.service';
 import { CartService } from '../cart.service';
@@ -103,7 +103,7 @@ export class Tab2Page implements OnInit, OnDestroy {
     this.isLoading = true;
     this.loadError = '';
     this.ordersSub = this.firestore.collection('orders', ref => ref.where('uid', '==', uid))
-      .valueChanges({ idField: 'id' }).subscribe({
+      .valueChanges({ idField: 'id' }).pipe(timeout({ first: 20000 })).subscribe({
         next: (data: any[]) => {
           this.tests = [...data].sort((a: any, b: any) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
           this.isLoading = false;

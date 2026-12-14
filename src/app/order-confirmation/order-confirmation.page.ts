@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, map, of, timeout } from 'rxjs';
 import { OrderService } from '../order.service';
 
 @Component({ selector: 'app-order-confirmation', templateUrl: './order-confirmation.page.html', styleUrls: ['./order-confirmation.page.scss'] })
@@ -9,8 +9,15 @@ export class OrderConfirmationPage implements OnInit {
   constructor(private route: ActivatedRoute, private orderService: OrderService) {}
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id');
+    this.loadOrder(id);
+  }
+
+  retryOrder() { this.loadOrder(this.route.snapshot.paramMap.get('id')); }
+
+  private loadOrder(id: string | null) {
     this.order$ = id
       ? this.orderService.getOrder(id).pipe(
+          timeout({ first: 20000 }),
           map(order => order ? order : { __state: 'missing' }),
           catchError(error => {
             console.error('Unable to load order confirmation:', error);

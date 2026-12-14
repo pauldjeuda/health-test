@@ -10,7 +10,12 @@ export class AdminGuard implements CanActivate {
   async canActivate(): Promise<boolean | UrlTree> {
     const user = await firstValueFrom(this.auth.authState.pipe(take(1)));
     if (!user) return this.router.parseUrl('/login');
-    const token = await user.getIdTokenResult(true);
-    return token.claims['admin'] === true ? true : this.router.parseUrl('/tabs/tab3');
+    try {
+      const token = await user.getIdTokenResult(true);
+      return token.claims['admin'] === true ? true : this.router.parseUrl('/tabs/tab3');
+    } catch (error) {
+      console.error('Unable to verify administrator access:', error);
+      return this.router.parseUrl('/tabs/tab3');
+    }
   }
 }

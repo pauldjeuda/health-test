@@ -10,6 +10,37 @@ service cloud.firestore {
       return signedIn() && request.auth.token.admin == true;
     }
 
+    function validOrderCreate() {
+      let order = request.resource.data;
+      return order.keys().hasOnly([
+          'uid', 'items', 'totalCost', 'date', 'status', 'statusUpdatedAt',
+          'statusHistory', 'deliveryLocation', 'requestedDate', 'requestedTime'
+        ])
+        && order.keys().hasAll([
+          'uid', 'items', 'totalCost', 'date', 'status', 'statusUpdatedAt',
+          'statusHistory', 'deliveryLocation', 'requestedDate', 'requestedTime'
+        ])
+        && order.uid == request.auth.uid
+        && order.status == 'pending'
+        && order.totalCost is number
+        && order.totalCost >= 0
+        && order.items is list
+        && order.items.size() > 0
+        && order.items.size() <= 20
+        && order.date is string
+        && order.statusUpdatedAt == order.date
+        && order.requestedDate is string
+        && order.requestedTime is string
+        && order.deliveryLocation is map
+        && order.deliveryLocation.address is string
+        && order.deliveryLocation.address.size() > 0
+        && order.statusHistory is list
+        && order.statusHistory.size() == 1
+        && order.statusHistory[0].status == 'pending'
+        && order.statusHistory[0].changedBy == request.auth.uid
+        && order.statusHistory[0].changedAt == order.date;
+    }
+
     match /tests/{testId} {
       allow read: if signedIn();
       allow write: if isAdmin();
@@ -21,8 +52,7 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      allow create: if signedIn()
-        && request.resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && validOrderCreate();
       allow read: if signedIn()
         && (resource.data.uid == request.auth.uid || isAdmin());
       allow delete: if isAdmin()

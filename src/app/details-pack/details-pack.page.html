@@ -109,7 +109,7 @@
   </ng-container>
   <ng-template #unavailablePack>
     <ion-header class="ion-no-border"><ion-toolbar class="no-border"><ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab1" text="" icon="chevron-back-outline"></ion-back-button></ion-buttons><ion-title>Bilan complet</ion-title></ion-toolbar></ion-header>
-    <ion-content class="details-content"><div class="detail-unavailable"><ion-icon [name]="pack.__state === 'error' ? 'cloud-offline-outline' : 'layers-outline'"></ion-icon><span class="ht-eyebrow">Catalogue</span><h1>{{ pack.__state === 'error' ? 'Bilan indisponible.' : 'Bilan introuvable.' }}</h1><p>{{ pack.__state === 'error' ? 'Ce bilan n’a pas pu être chargé. Vérifiez votre connexion ou votre session.' : 'Ce bilan n’est plus disponible dans le catalogue.' }}</p><ion-button class="btn-primary-gradient" routerLink="/tabs/tab1">Retour au catalogue</ion-button></div></ion-content>
+    <ion-content class="details-content"><div class="detail-unavailable"><ion-icon [name]="pack.__state === 'error' ? 'cloud-offline-outline' : 'layers-outline'"></ion-icon><span class="ht-eyebrow">Catalogue</span><h1>{{ pack.__state === 'error' ? 'Bilan indisponible.' : 'Bilan introuvable.' }}</h1><p>{{ pack.__state === 'error' ? 'Ce bilan n’a pas pu être chargé. Vérifiez votre connexion ou votre session.' : 'Ce bilan n’est plus disponible dans le catalogue.' }}</p><ion-button *ngIf="pack.__state === 'error'" fill="outline" (click)="retryDetails()">Réessayer</ion-button><ion-button class="btn-primary-gradient" routerLink="/tabs/tab1">Retour au catalogue</ion-button></div></ion-content>
   </ng-template>
 </ng-container>
 

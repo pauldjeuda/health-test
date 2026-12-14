@@ -54,6 +54,17 @@
       color: var(--app-text-muted);
       margin: 0 0 8px;
     }
+
+    .verification-resend {
+      display: block;
+      margin-top: 7px;
+      padding: 0;
+      border: 0;
+      color: var(--ion-color-secondary);
+      background: transparent;
+      font: 700 11px var(--ion-font-family);
+      text-align: left;
+    }
   }
 }
 

@@ -40,7 +40,8 @@
       <div class="user-details">
         <h3 class="user-fullname">{{ name }}</h3>
         <p class="user-email-text">{{ email }}</p>
-        <span class="badge-pill badge-green">Compte Patient Vérifié</span>
+        <span class="badge-pill" [class.badge-green]="emailVerified" [class.badge-amber]="!emailVerified">{{ emailVerified ? 'Adresse vérifiée' : 'Adresse à vérifier' }}</span>
+        <button *ngIf="!emailVerified" type="button" class="verification-resend" (click)="resendVerificationEmail()">Renvoyer l’email</button>
       </div>
     </div>
 

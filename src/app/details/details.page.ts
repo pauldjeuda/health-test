@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AngularFirestore } from '@angular/fire/compat/firestore';
-import { Observable, Subscription, catchError, map, of } from 'rxjs';
+import { Observable, Subscription, catchError, map, of, timeout } from 'rxjs';
 import { CartService } from '../cart.service';
 import { ToastController, NavController } from '@ionic/angular';
 import { ThemeService } from '../theme.service';
@@ -34,18 +34,23 @@ export class DetailsPage implements OnInit, OnDestroy {
 
     this.paramsSub = this.route.paramMap.subscribe(params => {
       this.itemId = params.get('id');
-      if (this.itemId) {
-        this.itemDetails$ = this.firestore.doc<any>(`tests/${this.itemId}`).valueChanges().pipe(
+      this.loadItemDetails();
+    });
+  }
+
+  retryDetails() { this.loadItemDetails(); }
+
+  private loadItemDetails() {
+    this.itemDetails$ = this.itemId
+      ? this.firestore.doc<any>(`tests/${this.itemId}`).valueChanges().pipe(
+          timeout({ first: 20000 }),
           map(item => item ? item : { __state: 'missing' }),
           catchError(error => {
             console.error('Unable to load test details:', error);
             return of({ __state: 'error' });
           })
-        );
-      } else {
-        this.itemDetails$ = of({ __state: 'missing' });
-      }
-    });
+        )
+      : of({ __state: 'missing' });
   }
 
   ngOnDestroy() {

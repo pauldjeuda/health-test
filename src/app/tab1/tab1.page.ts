@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AngularFirestore } from '@angular/fire/compat/firestore';
 import { NavController, ToastController } from '@ionic/angular';
-import { Subscription } from 'rxjs';
+import { Subscription, timeout } from 'rxjs';
 import { CartService } from '../cart.service';
 import { ThemeService } from '../theme.service';
 
@@ -78,11 +78,11 @@ export class Tab1Page implements OnInit, OnDestroy {
     this.allPacks = [];
     this.refreshCatalog();
 
-    this.catalogSubscriptions.add(this.firestore.collection('tests').valueChanges({ idField: 'id' }).subscribe({
+    this.catalogSubscriptions.add(this.firestore.collection('tests').valueChanges({ idField: 'id' }).pipe(timeout({ first: 20000 })).subscribe({
       next: data => { this.allItems = data as any[]; this.itemsLoaded = true; this.refreshCatalog(); },
       error: error => this.handleCatalogError('tests', error)
     }));
-    this.catalogSubscriptions.add(this.firestore.collection('packs').valueChanges({ idField: 'id' }).subscribe({
+    this.catalogSubscriptions.add(this.firestore.collection('packs').valueChanges({ idField: 'id' }).pipe(timeout({ first: 20000 })).subscribe({
       next: data => { this.allPacks = data as any[]; this.packsLoaded = true; this.refreshCatalog(); },
       error: error => this.handleCatalogError('packs', error)
     }));

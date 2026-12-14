@@ -10,9 +10,10 @@ export interface DeliveryLocation {
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private readonly storageKey = 'healthtest-cart';
+  private readonly locationStorageKey = 'healthtest-delivery-location';
   private cartItemsSubject = new BehaviorSubject<any[]>(this.readCart());
   cartItems$: Observable<any[]> = this.cartItemsSubject.asObservable();
-  private deliveryLocation?: DeliveryLocation;
+  private deliveryLocation?: DeliveryLocation = this.readDeliveryLocation();
 
   getItems(): any[] { return this.cartItemsSubject.getValue(); }
 
@@ -38,9 +39,15 @@ export class CartService {
     return this.getItems().reduce((total, item) => total + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
   }
 
-  setDeliveryLocation(location: DeliveryLocation): void { this.deliveryLocation = location; }
+  setDeliveryLocation(location: DeliveryLocation): void {
+    this.deliveryLocation = location;
+    try { localStorage.setItem(this.locationStorageKey, JSON.stringify(location)); } catch { /* Keep the active checkout usable if storage is unavailable. */ }
+  }
   getDeliveryLocation(): DeliveryLocation | undefined { return this.deliveryLocation; }
-  clearDeliveryLocation(): void { this.deliveryLocation = undefined; }
+  clearDeliveryLocation(): void {
+    this.deliveryLocation = undefined;
+    try { localStorage.removeItem(this.locationStorageKey); } catch { /* Ignore storage failures. */ }
+  }
 
   clearCart(): void { this.publish([]); }
 
@@ -54,5 +61,14 @@ export class CartService {
       const saved = JSON.parse(localStorage.getItem(this.storageKey) || '[]');
       return Array.isArray(saved) ? saved : [];
     } catch { return []; }
+  }
+
+  private readDeliveryLocation(): DeliveryLocation | undefined {
+    try {
+      const location = JSON.parse(localStorage.getItem(this.locationStorageKey) || 'null');
+      return location && typeof location.address === 'string' && location.address.trim()
+        ? location
+        : undefined;
+    } catch { return undefined; }
   }
 }

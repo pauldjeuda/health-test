@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AngularFireAuth } from '@angular/fire/compat/auth';
 import { ToastController } from '@ionic/angular';
-import { Subscription } from 'rxjs';
+import { Subscription, timeout } from 'rxjs';
 import { OrderService } from '../order.service';
 
 @Component({ selector: 'app-delivery-control', templateUrl: './delivery-control.page.html', styleUrls: ['./delivery-control.page.scss'] })
@@ -40,7 +40,7 @@ export class DeliveryControlPage implements OnInit, OnDestroy {
     this.ordersSub?.unsubscribe();
     this.isLoading = true;
     this.loadError = '';
-    this.ordersSub = this.orderService.getAllOrders().subscribe({
+    this.ordersSub = this.orderService.getAllOrders().pipe(timeout({ first: 20000 })).subscribe({
       next: (orders: any[]) => {
         this.orders = orders.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
         this.orders.forEach(order => { if (order.id && !this.reportUrlDraft[order.id]) this.reportUrlDraft[order.id] = order.resultUrl || ''; });

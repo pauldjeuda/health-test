@@ -20,6 +20,7 @@ export class Tab3Page implements OnInit, OnDestroy {
   name: string = 'Patient';
   email: string = 'patient@healthtest.com';
   photoURL: string | null = null;
+  emailVerified = false;
   ordersCount: number = 0;
   isDarkTheme: boolean = false;
   isAdmin = false;
@@ -60,6 +61,10 @@ export class Tab3Page implements OnInit, OnDestroy {
 
     this.authSub = this.afAuth.authState.subscribe(user => {
       if (user) {
+        this.emailVerified = !!user.emailVerified;
+        user.reload().then(() => this.emailVerified = !!user.emailVerified).catch(error => {
+          console.warn('Unable to refresh email verification status:', error);
+        });
         user.getIdTokenResult(true).then(token => this.isAdmin = token.claims['admin'] === true).catch(() => this.isAdmin = false);
         this.loginService.setUserData(user);
         const userData = JSON.parse(localStorage.getItem('user') || '{}');
@@ -79,6 +84,7 @@ export class Tab3Page implements OnInit, OnDestroy {
         });
       } else {
         this.isAdmin = false;
+        this.emailVerified = false;
       }
     });
     this.themeSub = this.themeService.isDark$.subscribe(isDark => {
@@ -135,12 +141,22 @@ export class Tab3Page implements OnInit, OnDestroy {
         ? `La version ${this.releaseCheck.latestVersion} est disponible.`
         : `Votre application est à jour (${this.appVersion}).`;
       if (this.releaseCheck.updateAvailable && !this.releaseCheck.release.apkUrl) {
-        this.updateError = 'Le fichier APK n’est pas présent dans cette release.';
+        this.updateError = 'Cette release ne contient pas d’APK signé compatible avec la mise à jour intégrée. Une clé de signature stable est nécessaire.';
       }
     } catch (error: any) {
       this.updateError = error?.message || 'Impossible de vérifier les mises à jour.';
     } finally {
       this.checkingForUpdate = false;
+    }
+  }
+
+  async resendVerificationEmail() {
+    try {
+      await this.loginService.SendVerificationMail();
+      await this.presentToast('Un nouvel email de vérification vient de vous être envoyé.', 'success');
+    } catch (error) {
+      console.error('Unable to resend email verification:', error);
+      await this.presentToast('L’email n’a pas pu être envoyé. Vérifiez votre connexion puis réessayez.', 'error');
     }
   }
 

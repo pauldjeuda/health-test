@@ -174,18 +174,41 @@ export class LoginService {
     this.userName = name;
   }
 
-  PwdEmailAuthRegister(email: string, password: string, name: string): Promise<any> {
-    return this.oAuth.createUserWithEmailAndPassword(email, password).then((result) => {
-      if (result.user) {
-        this.addUser({ 
-          uid: result.user.uid ?? '', 
-          email: result.user.email ?? '', 
-          name: name ?? '' 
-        });
-        this.setUserName(name);
-        this.SendVerificationMail();
-      }
-    });
+  async PwdEmailAuthRegister(email: string, password: string, name: string): Promise<{ profileSaved: boolean; verificationEmailSent: boolean }> {
+    const result = await this.oAuth.createUserWithEmailAndPassword(email, password);
+    if (!result.user) throw new Error('Firebase n’a pas renvoyé le compte créé.');
+
+    const user = result.user;
+    this.setUserName(name);
+    try {
+      localStorage.setItem('user', JSON.stringify({
+        uid: user.uid,
+        email: user.email,
+        name,
+        photoURL: user.photoURL,
+        emailVerified: user.emailVerified
+      }));
+    } catch (error) {
+      console.warn('Unable to cache the newly created user profile:', error);
+    }
+
+    let profileSaved = true;
+    try {
+      await this.addUser({ uid: user.uid, email: user.email ?? '', name });
+    } catch (error) {
+      profileSaved = false;
+      console.warn('Unable to save the newly created user profile:', error);
+    }
+
+    let verificationEmailSent = true;
+    try {
+      await this.SendVerificationMail();
+    } catch (error) {
+      verificationEmailSent = false;
+      console.warn('Unable to send the email verification message:', error);
+    }
+
+    return { profileSaved, verificationEmailSent };
   }
 
   SendVerificationMail() {

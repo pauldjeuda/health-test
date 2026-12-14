@@ -79,6 +79,10 @@ const routes: Routes = [
     path: 'client-service',
     loadChildren: () => import('./client-service/client-service.module').then(m => m.ClientServicePageModule),
     canActivate: [AuthGuard]
+  },
+  {
+    path: '**',
+    redirectTo: 'init'
   }
 ];
 
