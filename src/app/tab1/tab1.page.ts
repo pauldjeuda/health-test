@@ -92,10 +92,14 @@ export class Tab1Page implements OnInit, OnDestroy {
     console.error(`Unable to load ${collection} catalog:`, error);
     if (collection === 'tests') this.itemsLoaded = true;
     else this.packsLoaded = true;
-    this.catalogNeedsLogin = error?.code === 'permission-denied' || error?.code === 'unauthenticated';
-    this.catalogError = this.catalogNeedsLogin
-      ? 'Votre session HealthTest n’est plus active. Reconnectez-vous pour consulter le catalogue.'
-      : 'Le catalogue n’a pas pu être chargé. Vérifiez votre connexion puis réessayez.';
+    this.catalogNeedsLogin = error?.code === 'unauthenticated';
+    if (error?.code === 'permission-denied') {
+      this.catalogError = `Firebase refuse la lecture de « ${collection} ». Vérifiez les règles Firestore publiées sur le projet health-test-a978b.`;
+    } else if (this.catalogNeedsLogin) {
+      this.catalogError = 'Votre session HealthTest n’est plus reconnue. Reconnectez-vous pour consulter le catalogue.';
+    } else {
+      this.catalogError = 'Le catalogue n’a pas pu être chargé. Vérifiez votre connexion puis réessayez.';
+    }
     this.refreshCatalog();
   }
 
