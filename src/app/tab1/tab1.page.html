@@ -43,11 +43,18 @@
       </ion-segment>
     </div>
 
+    <div class="catalog-load-error" *ngIf="catalogError" role="alert">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <div><strong>Données indisponibles</strong><p>{{ catalogError }}</p></div>
+      <ion-button *ngIf="catalogNeedsLogin" fill="clear" routerLink="/login">Se reconnecter</ion-button>
+      <ion-button *ngIf="!catalogNeedsLogin" fill="clear" (click)="retryCatalog()">Réessayer</ion-button>
+    </div>
+
     <div *ngIf="!isDataLoaded" class="product-grid"><div class="skeleton-card" *ngFor="let i of [0,1,2,3]"><ion-skeleton-text animated style="width:100%;height:110px;border-radius:20px"></ion-skeleton-text><ion-skeleton-text animated style="width:70%;height:20px;margin:16px 0 8px"></ion-skeleton-text><ion-skeleton-text animated style="width:44%;height:16px"></ion-skeleton-text></div></div>
 
     <ng-container *ngIf="isDataLoaded && selectedSegment === 'simple'">
       <div class="catalog-count" *ngIf="filteredItems.length">{{ filteredItems.length }} analyse{{ filteredItems.length > 1 ? 's' : '' }} disponible{{ filteredItems.length > 1 ? 's' : '' }}</div>
-      <div class="empty-state" *ngIf="!filteredItems.length"><div class="empty-icon-box"><ion-icon name="search-outline"></ion-icon></div><h4>Aucune analyse trouvée</h4><p>Essayez un autre mot-clé ou une autre catégorie.</p><button class="reset-filter-btn" (click)="clearSearch(); selectCategory('all')">Voir tout le catalogue</button></div>
+      <div class="empty-state" *ngIf="!filteredItems.length && !catalogError"><div class="empty-icon-box"><ion-icon name="search-outline"></ion-icon></div><h4>Aucune analyse trouvée</h4><p>Essayez un autre mot-clé ou une autre catégorie.</p><button class="reset-filter-btn" (click)="clearSearch(); selectCategory('all')">Voir tout le catalogue</button></div>
       <div class="product-grid" *ngIf="filteredItems.length">
         <article class="medical-card product-card" *ngFor="let item of filteredItems" (click)="goToDetails(item.id)">
           <div class="product-art"><img src="assets/images/healthtest-kit.svg" alt="" aria-hidden="true"><span class="product-type"><ion-icon name="flask-outline"></ion-icon> Analyse</span></div>
@@ -59,7 +66,7 @@
 
     <ng-container *ngIf="isDataLoaded && selectedSegment === 'pack'">
       <div class="catalog-count" *ngIf="filteredPacks.length">{{ filteredPacks.length }} bilan{{ filteredPacks.length > 1 ? 's' : '' }} disponible{{ filteredPacks.length > 1 ? 's' : '' }}</div>
-      <div class="empty-state" *ngIf="!filteredPacks.length"><div class="empty-icon-box"><ion-icon name="layers-outline"></ion-icon></div><h4>Aucun bilan trouvé</h4><p>Essayez une autre recherche ou parcourez les analyses individuelles.</p><button class="reset-filter-btn" (click)="clearSearch(); selectCategory('all')">Voir tous les bilans</button></div>
+      <div class="empty-state" *ngIf="!filteredPacks.length && !catalogError"><div class="empty-icon-box"><ion-icon name="layers-outline"></ion-icon></div><h4>Aucun bilan trouvé</h4><p>Essayez une autre recherche ou parcourez les analyses individuelles.</p><button class="reset-filter-btn" (click)="clearSearch(); selectCategory('all')">Voir tous les bilans</button></div>
       <div class="product-grid" *ngIf="filteredPacks.length">
         <article class="medical-card product-card pack-card" *ngFor="let pack of filteredPacks" (click)="goToDetailsPack(pack.id)">
           <div class="product-art pack-art"><img src="assets/images/healthtest-kit.svg" alt="" aria-hidden="true"><span class="product-type"><ion-icon name="layers-outline"></ion-icon> Bilan</span></div>

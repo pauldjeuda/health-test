@@ -1,4 +1,7 @@
 ext {
+    // The Firebase Authentication plugin declares Play Services Auth as compileOnly
+    // unless Google Sign-In is explicitly included in the app.
+    rgcfaIncludeGoogle = true
     minSdkVersion = 22
     compileSdkVersion = 34
     targetSdkVersion = 34

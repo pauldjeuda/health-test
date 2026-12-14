@@ -13,6 +13,7 @@ export class Tab1Page implements OnInit, OnDestroy {
   private allItems: any[] = [];
   private allPacks: any[] = [];
   private subscriptions = new Subscription();
+  private catalogSubscriptions = new Subscription();
   private itemsLoaded = false;
   private packsLoaded = false;
 
@@ -20,6 +21,8 @@ export class Tab1Page implements OnInit, OnDestroy {
   selectedSegment: 'simple' | 'pack' = 'simple';
   selectedCategory = 'all';
   isDataLoaded = false;
+  catalogError = '';
+  catalogNeedsLogin = false;
   isDarkTheme = false;
   userName = 'Patient';
 
@@ -38,21 +41,17 @@ export class Tab1Page implements OnInit, OnDestroy {
     this.subscriptions.add(this.cartService.cartItems$.subscribe(items => this.cartItems = items));
     this.subscriptions.add(this.themeService.isDark$.subscribe(isDark => this.isDarkTheme = isDark));
     this.readUserName();
-    this.subscriptions.add(this.firestore.collection('tests').valueChanges({ idField: 'id' }).subscribe(data => {
-      this.allItems = data as any[]; this.itemsLoaded = true; this.refreshCatalog();
-    }));
-    this.subscriptions.add(this.firestore.collection('packs').valueChanges({ idField: 'id' }).subscribe(data => {
-      this.allPacks = data as any[]; this.packsLoaded = true; this.refreshCatalog();
-    }));
+    this.loadCatalog();
   }
 
-  ngOnDestroy() { this.subscriptions.unsubscribe(); }
+  ngOnDestroy() { this.subscriptions.unsubscribe(); this.catalogSubscriptions.unsubscribe(); }
   toggleTheme() { this.themeService.toggleTheme(); }
   openCart() { this.navCtrl.navigateForward('/cart'); }
   onSegmentChange() { this.refreshCatalog(); }
   selectCategory(categoryId: string) { this.selectedCategory = categoryId; this.refreshCatalog(); }
   searchTests() { this.refreshCatalog(); }
   clearSearch() { this.searchTerm = ''; this.refreshCatalog(); }
+  retryCatalog() { this.loadCatalog(); }
   goToDetails(itemId: string) { this.navCtrl.navigateForward(`/details/${itemId}`); }
   goToDetailsPack(packId: string) { this.navCtrl.navigateForward(`/details-pack/${packId}`); }
 
@@ -67,8 +66,41 @@ export class Tab1Page implements OnInit, OnDestroy {
     catch { this.userName = 'Patient'; }
   }
 
+  private loadCatalog() {
+    this.catalogSubscriptions.unsubscribe();
+    this.catalogSubscriptions = new Subscription();
+    this.itemsLoaded = false;
+    this.packsLoaded = false;
+    this.isDataLoaded = false;
+    this.catalogError = '';
+    this.catalogNeedsLogin = false;
+    this.allItems = [];
+    this.allPacks = [];
+    this.refreshCatalog();
+
+    this.catalogSubscriptions.add(this.firestore.collection('tests').valueChanges({ idField: 'id' }).subscribe({
+      next: data => { this.allItems = data as any[]; this.itemsLoaded = true; this.refreshCatalog(); },
+      error: error => this.handleCatalogError('tests', error)
+    }));
+    this.catalogSubscriptions.add(this.firestore.collection('packs').valueChanges({ idField: 'id' }).subscribe({
+      next: data => { this.allPacks = data as any[]; this.packsLoaded = true; this.refreshCatalog(); },
+      error: error => this.handleCatalogError('packs', error)
+    }));
+  }
+
+  private handleCatalogError(collection: 'tests' | 'packs', error: any) {
+    console.error(`Unable to load ${collection} catalog:`, error);
+    if (collection === 'tests') this.itemsLoaded = true;
+    else this.packsLoaded = true;
+    this.catalogNeedsLogin = error?.code === 'permission-denied' || error?.code === 'unauthenticated';
+    this.catalogError = this.catalogNeedsLogin
+      ? 'Votre session HealthTest n’est plus active. Reconnectez-vous pour consulter le catalogue.'
+      : 'Le catalogue n’a pas pu être chargé. Vérifiez votre connexion puis réessayez.';
+    this.refreshCatalog();
+  }
+
   private refreshCatalog() {
-    this.isDataLoaded = this.itemsLoaded && this.packsLoaded;
+    this.isDataLoaded = !!this.catalogError || (this.itemsLoaded && this.packsLoaded);
     const query = this.searchTerm.trim().toLowerCase();
     this.filteredItems = this.allItems.filter(item => this.matchesQuery(item, query) && this.matchesCategory(item, this.selectedCategory));
     this.filteredPacks = this.allPacks.filter(pack => this.matchesQuery(pack, query) && this.matchesCategory(pack, this.selectedCategory));

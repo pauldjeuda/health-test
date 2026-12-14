@@ -16,6 +16,7 @@ export class Tab2Page implements OnInit, OnDestroy {
   filteredTests: any[] = [];
   selectedSegment: string = 'all';
   isLoading = true;
+  loadError = '';
   isDarkTheme: boolean = false;
   cartItems: any[] = [];
 
@@ -23,6 +24,7 @@ export class Tab2Page implements OnInit, OnDestroy {
   private authSub?: Subscription;
   private themeSub?: Subscription;
   private cartSub?: Subscription;
+  currentUid: string | null = null;
 
   constructor(
     private firestore: AngularFirestore,
@@ -42,25 +44,26 @@ export class Tab2Page implements OnInit, OnDestroy {
     this.cartSub = this.cartService.cartItems$.subscribe(items => {
       this.cartItems = items;
     });
-    this.authSub = this.auth.authState.subscribe(user => {
-      this.ordersSub?.unsubscribe();
-      if (!user) {
-        this.tests = [];
+    this.authSub = this.auth.authState.subscribe({
+      next: user => {
+        this.ordersSub?.unsubscribe();
+        if (!user) {
+          this.currentUid = null;
+          this.tests = [];
+          this.isLoading = false;
+          this.loadError = '';
+          this.filterTests(this.selectedSegment);
+          return;
+        }
+        this.currentUid = user.uid;
+        this.loadOrders(user.uid);
+      },
+      error: error => {
+        console.error('Unable to resolve current user for order history:', error);
+        this.currentUid = null;
         this.isLoading = false;
-        this.filterTests(this.selectedSegment);
-        return;
+        this.loadError = 'Votre session n’a pas pu être vérifiée. Reconnectez-vous puis réessayez.';
       }
-
-      this.ordersSub = this.firestore.collection('orders', ref =>
-        ref.where('uid', '==', user.uid)
-      ).valueChanges({ idField: 'id' }).subscribe((data: any) => {
-        // Trier par date descendante
-        this.tests = data.sort((a: any, b: any) => {
-          return new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime();
-        });
-        this.isLoading = false;
-        this.filterTests(this.selectedSegment);
-      });
     });
   }
 
@@ -89,6 +92,33 @@ export class Tab2Page implements OnInit, OnDestroy {
     } else {
       this.filteredTests = this.tests.filter(test => test.status === status);
     }
+  }
+
+  retryOrders() {
+    if (this.currentUid) this.loadOrders(this.currentUid);
+  }
+
+  private loadOrders(uid: string) {
+    this.ordersSub?.unsubscribe();
+    this.isLoading = true;
+    this.loadError = '';
+    this.ordersSub = this.firestore.collection('orders', ref => ref.where('uid', '==', uid))
+      .valueChanges({ idField: 'id' }).subscribe({
+        next: (data: any[]) => {
+          this.tests = [...data].sort((a: any, b: any) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
+          this.isLoading = false;
+          this.filterTests(this.selectedSegment);
+        },
+        error: error => {
+          console.error('Unable to load order history:', error);
+          this.tests = [];
+          this.filteredTests = [];
+          this.isLoading = false;
+          this.loadError = error?.code === 'permission-denied' || error?.code === 'unauthenticated'
+            ? 'Votre session n’est plus autorisée à consulter ces commandes. Reconnectez-vous puis réessayez.'
+            : 'Vos commandes ne peuvent pas être chargées pour le moment. Vérifiez votre connexion puis réessayez.';
+        }
+      });
   }
 
   openOrder(test: any) {

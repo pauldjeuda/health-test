@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AngularFirestore } from '@angular/fire/compat/firestore';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, catchError, map, of } from 'rxjs';
 import { CartService } from '../cart.service';
 import { ToastController, NavController } from '@ionic/angular';
 import { ThemeService } from '../theme.service';
@@ -35,7 +35,15 @@ export class DetailsPackPage implements OnInit, OnDestroy {
     this.paramsSub = this.route.paramMap.subscribe(params => {
       this.packId = params.get('id');
       if (this.packId) {
-        this.packDetails$ = this.firestore.doc<any>(`packs/${this.packId}`).valueChanges();
+        this.packDetails$ = this.firestore.doc<any>(`packs/${this.packId}`).valueChanges().pipe(
+          map(pack => pack ? pack : { __state: 'missing' }),
+          catchError(error => {
+            console.error('Unable to load pack details:', error);
+            return of({ __state: 'error' });
+          })
+        );
+      } else {
+        this.packDetails$ = of({ __state: 'missing' });
       }
     });
   }

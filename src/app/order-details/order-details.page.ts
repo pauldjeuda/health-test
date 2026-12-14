@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, catchError, map, of } from 'rxjs';
 import { OrderService } from '../order.service';
 
 @Component({ selector: 'app-order-details', templateUrl: './order-details.page.html', styleUrls: ['./order-details.page.scss'] })
@@ -17,7 +17,18 @@ export class OrderDetailsPage implements OnInit {
   ];
 
   constructor(private route: ActivatedRoute, private orderService: OrderService) {}
-  ngOnInit() { const id = this.route.snapshot.paramMap.get('id'); if (id) this.order$ = this.orderService.getOrder(id); }
+  ngOnInit() {
+    const id = this.route.snapshot.paramMap.get('id');
+    this.order$ = id
+      ? this.orderService.getOrder(id).pipe(
+          map(order => order ? order : { __state: 'missing' }),
+          catchError(error => {
+            console.error('Unable to load order details:', error);
+            return of({ __state: 'error' });
+          })
+        )
+      : of({ __state: 'missing' });
+  }
 
   statusIndex(status: string): number {
     const normalized = status === 'paid' ? 'nurse_assigned' : status;

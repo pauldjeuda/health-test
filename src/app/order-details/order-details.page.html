@@ -1,6 +1,7 @@
 <ion-header class="ion-no-border"><ion-toolbar class="no-border flow-toolbar"><ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab2" text="" icon="chevron-back-outline"></ion-back-button></ion-buttons><ion-title>Suivi de la demande</ion-title></ion-toolbar></ion-header>
 <ion-content [fullscreen]="true" class="ht-page flow-content">
   <ng-container *ngIf="order$ | async as order; else loadingOrder">
+    <ng-container *ngIf="!order.__state; else unavailableOrder">
     <div class="ht-container tracking-container">
       <section class="tracking-hero">
         <span class="ht-eyebrow">Référence #{{ order.id | slice:0:8 }}</span>
@@ -34,6 +35,8 @@
 
       <section class="ht-panel history-panel" *ngIf="order.statusHistory?.length"><span class="ht-eyebrow">Historique</span><div class="history-row" *ngFor="let update of order.statusHistory"><span class="history-dot"></span><div><strong>{{ statusLabel(update.status) }}</strong><time>{{ formatHistoryDate(update.changedAt) }}</time></div></div></section>
     </div>
+    </ng-container>
+    <ng-template #unavailableOrder><div class="ht-container detail-unavailable"><ion-icon [name]="order.__state === 'error' ? 'cloud-offline-outline' : 'receipt-outline'"></ion-icon><span class="ht-eyebrow">Suivi des demandes</span><h1>{{ order.__state === 'error' ? 'Suivi indisponible.' : 'Demande introuvable.' }}</h1><p>{{ order.__state === 'error' ? 'Cette commande n’a pas pu être chargée. Vérifiez votre connexion ou votre session.' : 'Cette demande n’existe plus ou n’est pas accessible depuis ce compte.' }}</p><ion-button class="btn-primary-gradient" routerLink="/tabs/tab2">Retour à mes commandes</ion-button></div></ng-template>
   </ng-container>
   <ng-template #loadingOrder><div class="ht-container"><ion-skeleton-text animated style="width:100%;height:240px;border-radius:28px"></ion-skeleton-text><ion-skeleton-text animated style="width:100%;height:340px;border-radius:28px;margin-top:14px"></ion-skeleton-text></div></ng-template>
 </ion-content>

@@ -5,7 +5,8 @@
     <div class="segment-container control-filter"><ion-segment [(ngModel)]="selectedFilter" (ionChange)="applyFilter()" mode="ios"><ion-segment-button value="all"><ion-label>Toutes</ion-label></ion-segment-button><ion-segment-button value="active"><ion-label>En cours</ion-label></ion-segment-button><ion-segment-button value="result"><ion-label>Résultats</ion-label></ion-segment-button></ion-segment></div>
 
     <div class="control-skeleton" *ngIf="isLoading"><ion-skeleton-text animated style="width:100%;height:210px;border-radius:24px"></ion-skeleton-text><ion-skeleton-text animated style="width:100%;height:210px;border-radius:24px;margin-top:12px"></ion-skeleton-text></div>
-    <div class="control-empty ht-panel" *ngIf="!isLoading && !filteredOrders.length"><ion-icon name="receipt-outline"></ion-icon><h2>Aucune demande à afficher</h2><p>Les nouvelles commandes apparaîtront ici.</p></div>
+    <div class="control-load-error" *ngIf="!isLoading && loadError" role="alert"><ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon><div><strong>Chargement interrompu</strong><p>{{ loadError }}</p></div><ion-button fill="clear" (click)="retryOrders()">Réessayer</ion-button></div>
+    <div class="control-empty ht-panel" *ngIf="!isLoading && !loadError && !filteredOrders.length"><ion-icon name="receipt-outline"></ion-icon><h2>Aucune demande à afficher</h2><p>Les nouvelles commandes apparaîtront ici.</p></div>
 
     <article class="delivery-order-card ht-panel" *ngFor="let order of filteredOrders">
       <div class="delivery-order-head"><div><span class="ht-eyebrow">#{{ order.id | slice:0:8 }} · {{ formatDate(order.date) }}</span><h2>{{ order.items?.length || 0 }} prestation{{ order.items?.length === 1 ? '' : 's' }}</h2></div><strong class="delivery-total">{{ order.totalCost | number:'1.0-0' }} <small>FCFA</small></strong></div>

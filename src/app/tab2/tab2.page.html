@@ -43,6 +43,13 @@
       </ion-segment>
     </div>
 
+    <div class="orders-load-error" *ngIf="!isLoading && loadError" role="alert">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <div><strong>Chargement interrompu</strong><p>{{ loadError }}</p></div>
+      <button type="button" (click)="retryOrders()" *ngIf="currentUid">Réessayer</button>
+      <a routerLink="/login" *ngIf="!currentUid">Se reconnecter</a>
+    </div>
+
     <!-- Skeletons -->
     <div *ngIf="isLoading" class="orders-list">
       <div class="order-card-wrapper skeleton-card" *ngFor="let i of [0,1]">
@@ -131,7 +138,7 @@
 
     <!-- Empty State -->
     <ng-template #emptyOrdersState>
-      <div class="empty-orders-view" *ngIf="!isLoading">
+      <div class="empty-orders-view" *ngIf="!isLoading && !loadError">
         <div class="empty-icon-circle">
           <ion-icon name="receipt-outline"></ion-icon>
         </div>

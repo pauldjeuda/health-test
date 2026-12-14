@@ -18,7 +18,6 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     this.auth.authState.pipe(take(1)).subscribe(user => {
-      const hasLocalSession = !!localStorage.getItem('user');
       const hasSeenOnboarding = localStorage.getItem('healthtest-onboarding-seen') === 'true';
       const currentPath = window.location.pathname;
       const isFirstOpen = !hasSeenOnboarding;
@@ -28,7 +27,7 @@ export class AppComponent implements OnInit {
         return;
       }
 
-      if (user || hasLocalSession) {
+      if (user) {
         if (currentPath === '/' || currentPath === '/login' || currentPath === '/init') {
           this.router.navigateByUrl('/tabs/tab1');
         }

@@ -31,6 +31,12 @@
 .report-editor > span { display:block; margin-top:6px; color:#55704e; font-size:9px; }
 .update-state { display:flex; align-items:center; gap:7px; margin-top:10px; color:var(--app-text-muted); font-size:10px; }
 .update-state ion-spinner { width:15px; height:15px; color:#71896a; }
+.control-load-error { display:flex; align-items:center; gap:12px; margin:14px 0; padding:15px; border:1px solid rgba(183,94,82,.25); border-radius:20px; color:var(--app-text); background:rgba(183,94,82,.07); }
+.control-load-error > ion-icon { flex:0 0 auto; color:#b75e52; font-size:22px; }
+.control-load-error > div { flex:1; min-width:0; }
+.control-load-error strong { font-size:12px; }
+.control-load-error p { margin:4px 0 0; color:var(--app-text-muted); font-size:11px; line-height:1.45; }
+.control-load-error ion-button { flex:0 0 auto; margin:0; font-size:11px; font-weight:700; }
 .control-empty { margin-top:14px; padding:30px 20px; text-align:center; }
 .control-empty > ion-icon { color:#71896a; font-size:32px; }
 .control-empty h2 { color:var(--app-text); font-size:17px; }

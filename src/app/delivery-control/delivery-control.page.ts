@@ -11,6 +11,7 @@ export class DeliveryControlPage implements OnInit, OnDestroy {
   selectedFilter = 'all';
   reportUrlDraft: Record<string, string> = {};
   isLoading = true;
+  loadError = '';
   private ordersSub?: Subscription;
   private updating = new Set<string>();
 
@@ -28,17 +29,34 @@ export class DeliveryControlPage implements OnInit, OnDestroy {
   constructor(private orderService: OrderService, private auth: AngularFireAuth, private toastController: ToastController) {}
 
   ngOnInit() {
+    this.loadOrders();
+  }
+
+  ngOnDestroy() { this.ordersSub?.unsubscribe(); }
+
+  retryOrders() { this.loadOrders(); }
+
+  private loadOrders() {
+    this.ordersSub?.unsubscribe();
+    this.isLoading = true;
+    this.loadError = '';
     this.ordersSub = this.orderService.getAllOrders().subscribe({
       next: (orders: any[]) => {
         this.orders = orders.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
         this.orders.forEach(order => { if (order.id && !this.reportUrlDraft[order.id]) this.reportUrlDraft[order.id] = order.resultUrl || ''; });
-        this.isLoading = false; this.applyFilter();
+        this.isLoading = false;
+        this.applyFilter();
       },
-      error: error => { console.error('Unable to load deliveries:', error); this.isLoading = false; }
+      error: error => {
+        console.error('Unable to load deliveries:', error);
+        this.isLoading = false;
+        this.loadError = error?.code === 'permission-denied' || error?.code === 'unauthenticated'
+          ? 'Votre compte ne peut pas consulter le suivi des prélèvements.'
+          : 'Les demandes n’ont pas pu être chargées. Vérifiez votre connexion puis réessayez.';
+      }
     });
   }
 
-  ngOnDestroy() { this.ordersSub?.unsubscribe(); }
   applyFilter() {
     this.filteredOrders = this.orders.filter(order => {
       if (this.selectedFilter === 'active') return !['result', 'cancelled'].includes(order.status);

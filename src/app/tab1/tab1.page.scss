@@ -47,6 +47,12 @@
 .quick-add-btn { display:flex; width:34px; height:34px; flex:0 0 auto; align-items:center; justify-content:center; border:0; border-radius:50%; color:#f8f7ef; background:#203d2e; font-size:19px; }
 .quick-add-btn:active { transform:scale(.92); }
 .skeleton-card { padding:9px; border:1px solid var(--app-border); border-radius:26px; background:var(--app-surface); }
+.catalog-load-error { display:flex; align-items:center; gap:10px; margin:10px 0 14px; padding:13px; border:1px solid rgba(183,94,82,.25); border-radius:18px; color:var(--app-text); background:rgba(183,94,82,.07); }
+.catalog-load-error > ion-icon { flex:0 0 auto; color:#b75e52; font-size:21px; }
+.catalog-load-error > div { flex:1; min-width:0; }
+.catalog-load-error strong { font-size:12px; }
+.catalog-load-error p { margin:3px 0 0; color:var(--app-text-muted); font-size:11px; line-height:1.4; }
+.catalog-load-error ion-button { flex:0 0 auto; margin:0; font-size:11px; font-weight:700; }
 .empty-state { padding:34px 16px; border:1px solid var(--app-border); border-radius:28px; background:var(--app-surface); text-align:center; }
 .empty-state .empty-icon-box { margin:0 auto 12px; border-radius:20px; background:#e3eadc; color:#365340; }
 .empty-state h4 { margin:0 0 5px; color:var(--app-text); }

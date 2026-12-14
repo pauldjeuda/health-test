@@ -258,6 +258,12 @@
 }
 
 /* Empty State */
+.orders-load-error { display:flex; align-items:center; gap:12px; margin:18px 0; padding:16px; border:1px solid rgba(183,94,82,.25); border-radius:20px; background:rgba(183,94,82,.07); color:var(--app-text); }
+.orders-load-error > ion-icon { flex:0 0 auto; color:#b75e52; font-size:22px; }
+.orders-load-error > div { flex:1; min-width:0; }
+.orders-load-error strong { font-size:13px; }
+.orders-load-error p { margin:4px 0 0; color:var(--app-text-muted); font-size:12px; line-height:1.45; }
+.orders-load-error button, .orders-load-error a { flex:0 0 auto; border:0; padding:7px; color:var(--ion-color-secondary); background:transparent; font:700 11px var(--ion-font-family); text-decoration:none; }
 .empty-orders-view {
   text-align: center;
   padding: 60px 20px;
